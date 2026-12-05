@@ -1,10 +1,12 @@
 # Glassnite
 
-**Your game library behind frosted glass. Built for a TV and a gamepad.**
+**Your game library behind frosted glass. Elegant and premium while also running smoothly everywhere. Glassnite is built around translucency, dynamic transitions and smooth performance. And it's less than 150 kb in size!**
 
 ![Glassnite main screen](docs/screenshots/glass-clear.jpg)
 
 Glassnite is a fullscreen theme for Playnite. Three glass panels sit over your game's background art: the game list on the left, the cover in the middle, the logo and description on the right. Open a game and the panels slide into a details view with playtime, HowLongToBeat, achievements, screenshots and the full description. Every screen works with a controller, and the focused element is always clear from across the room.
+
+## [Download the latest release](https://github.com/Ad1Bb/Glassnite/releases/latest)
 
 ## Highlights
 
@@ -112,19 +114,6 @@ With the Theme Options extension installed, these settings appear under **Settin
 | HLTB on main screen | Main story, Main + extras, 100%, Hidden | Main story |
 | Game list in details | On, Off | On |
 
-## Controls
-
-| Button | Main screen | Game details |
-|---|---|---|
-| A | Open game details | Select; zoom a screenshot; widen the description |
-| B | | Back |
-| X | Play | |
-| Y | Search | |
-| LB / RB | Switch filter preset | Previous / next game |
-| Menu | Game menu | |
-| View | Main menu | |
-| Right stick click | Filters | |
-
 ## Languages
 
 12 languages: English, Chinese (Simplified), Spanish, Portuguese (Brazil), Russian, Japanese, German, French, Italian, Polish, Ukrainian and Czech. The theme follows Playnite's interface language and reuses Playnite's own translations wherever they exist. Any other language falls back to English for the theme's own texts.
@@ -140,3 +129,5 @@ The theme is built on Playnite's default fullscreen theme, © Josef Nemec, also 
 ---
 
 Glassnite is a fan-made theme. It is not affiliated with or endorsed by Playnite or any other company. Game art in the screenshots belongs to its owners. All product names are trademarks of their owners.
+
+## [Download the latest release](https://github.com/Ad1Bb/Glassnite/releases/latest)
