@@ -1,0 +1,80 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Glassnite: suwak. Tor 8 (biel 14%), wypełnienie w kolorze akcentu, uchwyt okrąg 24 w FocusFill.
+         Fokus: obwódka pigułki 2 w FocusFill wokół suwaka. -->
+    <Style x:Key="SliderTrackButton" TargetType="{x:Type RepeatButton}">
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="OverridesDefaultStyle" Value="true" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                    <Border Background="Transparent" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="SliderThumb" TargetType="Thumb">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Ellipse Width="24" Height="24" Fill="{DynamicResource TkFocusFillBrush}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="Slider">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="SnapsToDevicePixels" Value="False" />
+        <Setter Property="Foreground" Value="{DynamicResource TkTextBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Border x:Name="BorderFocus" Margin="-10,-2,-10,-2" CornerRadius="22" BorderThickness="2"
+                                BorderBrush="{DynamicResource TkFocusFillBrush}" Visibility="Hidden" />
+                        <Border Height="8" CornerRadius="4" Margin="12,0,12,0"
+                                Background="{DynamicResource TkWhite14Brush}" />
+                        <Border Height="8" CornerRadius="4" Margin="12,0,0,0"
+                                VerticalAlignment="Center" HorizontalAlignment="Left"
+                                Background="{DynamicResource TkAccentBrush}"
+                                Width="{Binding ActualWidth, ElementName=ButtonDecrease}" />
+                        <Track x:Name="PART_Track">
+                            <Track.Thumb>
+                                <Thumb Width="24" Height="24" Style="{DynamicResource SliderThumb}" />
+                            </Track.Thumb>
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton x:Name="ButtonDecrease"
+                                              Style="{DynamicResource SliderTrackButton}"
+                                              Command="Slider.DecreaseLarge" />
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton x:Name="ButtonIncrease"
+                                              Style="{DynamicResource SliderTrackButton}"
+                                              Command="Slider.IncreaseLarge" />
+                            </Track.IncreaseRepeatButton>
+                        </Track>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsFocused" Value="True">
+                            <Setter Property="Visibility" Value="Visible" TargetName="BorderFocus" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Visibility" Value="Visible" TargetName="BorderFocus" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="SliderEx" BasedOn="{StaticResource {x:Type Slider}}">
+    </Style>
+</ResourceDictionary>

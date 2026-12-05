@@ -1,0 +1,52 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:popt="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options">
+
+    <!-- Glassnite · media. Plik jest scalany po Media.xaml motywu Default, więc zawiera tylko zmienione klucze. -->
+
+    <!-- Wskaźnik postępu: tor biel 14%, łuk w kolorze akcentu. Jedyna zapętlona animacja motywu:
+         startuje, gdy wskaźnik jest widoczny, i zatrzymuje się po jego ukryciu (niska liczba klatek).
+         UWAGA: łuk „kręci się” przez przesuwanie kreski obrysu (StrokeDashOffset), a nie przez obrót
+         transformacji. Transformacja w szablonie jest zamrożona, a animacja uruchomiona przy nakładaniu
+         stylu (wskaźnik widoczny od startu Playnite) wywracała aplikację: „Nie można animować (0).(1)
+         w niezmienialnym wystąpieniu obiektu”.
+         Rysunek ma stały rozmiar 20×20 w Viewbox: obwód w jednostkach grubości obrysu = π·17/3 ≈ 17,8,
+         więc kreska 6 + przerwa 11,8 i przesunięcie o 17,8 dają płynną pętlę przy każdym rozmiarze. -->
+    <Style x:Key="ProgressIndicator" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Viewbox>
+                        <Grid Width="20" Height="20">
+                            <Ellipse Stroke="{DynamicResource TkSpinnerTrackBrush}" StrokeThickness="3" />
+                            <Ellipse Stroke="{DynamicResource TkAccentBrush}" StrokeThickness="3"
+                                     StrokeDashArray="6 11.8" StrokeDashCap="Round">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Style.Triggers>
+                                            <Trigger Property="IsVisible" Value="True">
+                                                <Trigger.EnterActions>
+                                                    <BeginStoryboard x:Name="Spin">
+                                                        <Storyboard Timeline.DesiredFrameRate="30">
+                                                            <DoubleAnimation Storyboard.TargetProperty="StrokeDashOffset"
+                                                                             From="0" To="-17.8" Duration="0:0:1.1" RepeatBehavior="Forever" />
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </Trigger.EnterActions>
+                                                <Trigger.ExitActions>
+                                                    <StopStoryboard BeginStoryboardName="Spin" />
+                                                </Trigger.ExitActions>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                        </Grid>
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

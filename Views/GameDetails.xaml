@@ -1,0 +1,1525 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:pbeh="clr-namespace:Playnite.Behaviors;assembly=Playnite"
+                    xmlns:html="clr-namespace:TheArtOfDev.HtmlRenderer.WPF;assembly=HtmlRenderer.WPF"
+                    xmlns:b="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors"
+                    xmlns:bc="clr-namespace:Microsoft.Xaml.Behaviors.Core;assembly=Microsoft.Xaml.Behaviors"
+                    xmlns:bi="clr-namespace:Microsoft.Xaml.Behaviors.Input;assembly=Microsoft.Xaml.Behaviors"
+                    xmlns:pin="clr-namespace:Playnite.Input;assembly=Playnite"
+                    mc:Ignorable="d">
+
+    <!--
+        Glassnite · szczegóły gry
+        Przezroczyste tło: widok leży na warstwach ekranu głównego (tło, szkło kart, ramki, status, legenda).
+        Wariant „Szyna” (29.11.2026): przy szczegółach ekran główny zwęża lewą taflę do szyny z ikonami gier (140)
+        i poszerza środkową (640) i prawą (reszta); ten widok ma ten sam układ kolumn i rysuje tylko treść:
+        środek = okładka 400×600, nazwa, producent · rok, przyciski; prawa = logo (albo nazwa), meta, HLTB, opis.
+        DataContext = gra (GamesCollectionViewEntry). LB/RB zmieniają grę (Playnite), Back/B zamyka.
+        Bez PART_ImageBackground (tło rysuje ekran główny) i bez PART_ImageCover (okładka jest rysowana tutaj
+        przez niewidoczny obraz z pędzlem, jak na ekranie głównym).
+        Animacje transformacji mają wiązanie na transformacji, żeby WPF jej nie zamroził (Wiedza, pułapka 32).
+    -->
+
+    <Style TargetType="{x:Type GameDetails}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type GameDetails}">
+                    <Grid x:Name="PART_ViewHost" Background="Transparent"
+                          d:DesignWidth="{StaticResource DesignWidth}"
+                          d:DesignHeight="{StaticResource DesignHeight}"
+                          d:DataContext="{x:Static DesignMainViewModel.DesignSelectedGameIntance}"
+                          TextElement.FontFamily="{DynamicResource TkFontFamily}"
+                          KeyboardNavigation.DirectionalNavigation="Contained"
+                          KeyboardNavigation.TabNavigation="Cycle"
+                          KeyboardNavigation.ControlTabNavigation="Cycle">
+                        <Grid.Resources>
+                            <!-- Segment paska HLTB: wypełnia się od lewej w 800 ms, z opóźnieniem (0 / 180 / 360 ms),
+                                 przy wejściu w szczegóły i przy zmianie gry (Tag = gra, NotifyOnTargetUpdated). -->
+                            <ControlTemplate x:Key="SegmentTemplate0" TargetType="ProgressBar">
+                                <Grid>
+                                    <Border CornerRadius="6" Background="{StaticResource TkWhite12Brush}" />
+                                    <Grid x:Name="PART_Track">
+                                        <Border x:Name="PART_Indicator" CornerRadius="6" HorizontalAlignment="Left"
+                                                Background="{DynamicResource TkAccentBrush}" RenderTransformOrigin="0,0.5"
+                                                Tag="{Binding NotifyOnTargetUpdated=True}">
+                                            <Border.RenderTransform>
+                                                <ScaleTransform ScaleX="1" CenterX="{Binding Source={StaticResource TkZeroDouble}}" />
+                                            </Border.RenderTransform>
+                                            <Border.Triggers>
+                                                <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)">
+                                                                <DiscreteDoubleKeyFrame KeyTime="0" Value="0" />
+                                                                <EasingDoubleKeyFrame KeyTime="0:0:0.8" Value="1">
+                                                                    <EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction>
+                                                                </EasingDoubleKeyFrame>
+                                                            </DoubleAnimationUsingKeyFrames>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>
+                                            </Border.Triggers>
+                                        </Border>
+                                    </Grid>
+                                </Grid>
+                            </ControlTemplate>
+                            <ControlTemplate x:Key="SegmentTemplate1" TargetType="ProgressBar">
+                                <Grid>
+                                    <Border CornerRadius="6" Background="{StaticResource TkWhite12Brush}" />
+                                    <Grid x:Name="PART_Track">
+                                        <Border x:Name="PART_Indicator" CornerRadius="6" HorizontalAlignment="Left"
+                                                Background="{DynamicResource TkAccentBrush}" RenderTransformOrigin="0,0.5"
+                                                Tag="{Binding NotifyOnTargetUpdated=True}">
+                                            <Border.RenderTransform>
+                                                <ScaleTransform ScaleX="1" CenterX="{Binding Source={StaticResource TkZeroDouble}}" />
+                                            </Border.RenderTransform>
+                                            <Border.Triggers>
+                                                <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)">
+                                                                <DiscreteDoubleKeyFrame KeyTime="0" Value="0" />
+                                                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.18" Value="0" />
+                                                                <EasingDoubleKeyFrame KeyTime="0:0:0.98" Value="1">
+                                                                    <EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction>
+                                                                </EasingDoubleKeyFrame>
+                                                            </DoubleAnimationUsingKeyFrames>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>
+                                            </Border.Triggers>
+                                        </Border>
+                                    </Grid>
+                                </Grid>
+                            </ControlTemplate>
+                            <ControlTemplate x:Key="SegmentTemplate2" TargetType="ProgressBar">
+                                <Grid>
+                                    <Border CornerRadius="6" Background="{StaticResource TkWhite12Brush}" />
+                                    <Grid x:Name="PART_Track">
+                                        <Border x:Name="PART_Indicator" CornerRadius="6" HorizontalAlignment="Left"
+                                                Background="{DynamicResource TkAccentBrush}" RenderTransformOrigin="0,0.5"
+                                                Tag="{Binding NotifyOnTargetUpdated=True}">
+                                            <Border.RenderTransform>
+                                                <ScaleTransform ScaleX="1" CenterX="{Binding Source={StaticResource TkZeroDouble}}" />
+                                            </Border.RenderTransform>
+                                            <Border.Triggers>
+                                                <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)">
+                                                                <DiscreteDoubleKeyFrame KeyTime="0" Value="0" />
+                                                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.36" Value="0" />
+                                                                <EasingDoubleKeyFrame KeyTime="0:0:1.16" Value="1">
+                                                                    <EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction>
+                                                                </EasingDoubleKeyFrame>
+                                                            </DoubleAnimationUsingKeyFrames>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>
+                                            </Border.Triggers>
+                                        </Border>
+                                    </Grid>
+                                </Grid>
+                            </ControlTemplate>
+
+                            <!-- Nazwa progu i czas nad segmentem; ukończony segment (czas gry ≥ próg) w kolorze akcentu.
+                                 Tag = próg w sekundach. -->
+                            <Style x:Key="SegmentLabel" TargetType="TextBlock" BasedOn="{StaticResource TkCardText}">
+                                <Setter Property="FontSize" Value="{DynamicResource TkFont16}" />
+                                <Style.Triggers>
+                                    <DataTrigger Value="True">
+                                        <DataTrigger.Binding>
+                                            <MultiBinding Converter="{StaticResource MathConverter}" ConverterParameter="y &gt; 0 &amp;&amp; x &gt;= y"
+                                                          FallbackValue="False">
+                                                <Binding Path="Playtime" Mode="OneWay" />
+                                                <Binding Path="Tag" RelativeSource="{RelativeSource Self}" Mode="OneWay"
+                                                         TargetNullValue="{StaticResource TkZeroDouble}" FallbackValue="{StaticResource TkZeroDouble}" />
+                                            </MultiBinding>
+                                        </DataTrigger.Binding>
+                                        <Setter Property="Foreground" Value="{DynamicResource TkAccentBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+
+                            <!-- Wiersz progu HLTB (nazwa, czas, pasek) i procent drogi do 100%: znika, gdy dodatek nie podaje
+                                 progu (Tag = próg w sekundach; brak albo 0). Wcześniej wiersz pokazywał „0m”, a pasek (maksimum 1 s)
+                                 był pełny przy każdym czasie gry, jak ukończony próg (03.12.2026). -->
+                            <Style x:Key="HltbThreshold" TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Value="False">
+                                        <DataTrigger.Binding>
+                                            <Binding Path="Tag" RelativeSource="{RelativeSource Self}" Converter="{StaticResource MathConverter}"
+                                                     ConverterParameter="x &gt; 0" FallbackValue="False" />
+                                        </DataTrigger.Binding>
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+
+                            <!-- Wejście w szczegóły (wariant „Szyna”): ekran główny najpierw zwęża lewą taflę do szyny i poszerza
+                                 pozostałe (Views\Main.xaml, MorphProgress, 550 ms). Treść szczegółów czeka 320 ms, potem rozjaśnia się
+                                 i podjeżdża o 28 w górę (do 660 ms, QuinticEase: szybki start, miękki dojazd), więc pojawia się,
+                                 gdy tafle są prawie na miejscu. Zmiana gry (LB/RB) ma osobny styl na elemencie wewnątrz
+                                 (DetailsGameChange), bo wiązanie Tag odpala TargetUpdated także przy otwarciu i nadpisywało krycie. -->
+                            <Style x:Key="DetailsEnter" TargetType="Grid">
+                                <Style.Triggers>
+                                    <Trigger Property="IsVisible" Value="True">
+                                        <Trigger.EnterActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                        <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                                        <DiscreteDoubleKeyFrame KeyTime="0:0:0.32" Value="0" />
+                                                        <EasingDoubleKeyFrame KeyTime="0:0:0.6" Value="1">
+                                                            <EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction>
+                                                        </EasingDoubleKeyFrame>
+                                                    </DoubleAnimationUsingKeyFrames>
+                                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)">
+                                                        <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="28" />
+                                                        <DiscreteDoubleKeyFrame KeyTime="0:0:0.32" Value="28" />
+                                                        <EasingDoubleKeyFrame KeyTime="0:0:0.66" Value="0">
+                                                            <EasingDoubleKeyFrame.EasingFunction><QuinticEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction>
+                                                        </EasingDoubleKeyFrame>
+                                                    </DoubleAnimationUsingKeyFrames>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </Trigger.EnterActions>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                            <Style x:Key="DetailsGameChange" TargetType="Grid">
+                                <Style.Triggers>
+                                    <!-- LB/RB (inna gra): treść przenika się od 15% w 350 ms (Tag = gra, NotifyOnTargetUpdated) -->
+                                    <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.15" To="1" Duration="0:0:0.35">
+                                                    <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Style.Triggers>
+                            </Style>
+                            <!-- Wiersz listy danych w górnej tafli: „etykieta  wartość” (16 przygaszona / 18), kreska 2 u dołu,
+                                 obie kolumny ucinane wielokropkiem. Pusta wartość chowa cały wiersz.
+                                 Margines 14 po bokach: odstęp między kolumnami siatki danych (siatka ma -14). -->
+                            <Style x:Key="DataRow" TargetType="ContentControl">
+                                <Setter Property="Focusable" Value="False" />
+                                <Setter Property="Margin" Value="14,0,14,0" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ContentControl">
+                                            <Border BorderThickness="0,0,0,2" BorderBrush="{DynamicResource TkLineBrush}" Padding="0,7,0,7">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="0.46*" />
+                                                        <ColumnDefinition Width="0.54*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Style="{StaticResource TkCardTextMuted}" FontSize="{DynamicResource TkFont16}" VerticalAlignment="Center"
+                                                               Margin="0,0,10,0" TextTrimming="CharacterEllipsis"
+                                                               Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
+                                                    <TextBlock Grid.Column="1" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont18}" VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" />
+                                                </Grid>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="Content" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Trigger>
+                                    <Trigger Property="Content" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                            <!-- Linia „producent · rok” w środkowej tafli: puste części znikają, kropka stoi tylko między widocznymi -->
+                            <Style x:Key="MetaText" TargetType="TextBlock" BasedOn="{StaticResource TkCardTextMuted}">
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                            </Style>
+                            <!-- Blok w górnej tafli (HLTB, dane): ciemniejsze tło, ramka, promień 22 -->
+                            <Style x:Key="TopBlock" TargetType="Border">
+                                <Setter Property="Padding" Value="24,18,24,20" />
+                                <Setter Property="CornerRadius" Value="22" />
+                                <Setter Property="BorderThickness" Value="2" />
+                                <Setter Property="Background" Value="{StaticResource TkBlack30Brush}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource TkLineBrush}" />
+                            </Style>
+                        </Grid.Resources>
+
+                        <!-- Układ jak tafle ekranu głównego w trybie szczegółów: szyna 140 (rysuje ją ekran główny), środkowa 640, prawa reszta -->
+                        <Grid.ColumnDefinitions>
+                            <!-- Szyna 140 i odstęp 32; bez szyny (preset) oba 0 -->
+                            <ColumnDefinition Width="40" /><ColumnDefinition Width="{DynamicResource TkRailColumn}" /><ColumnDefinition Width="{DynamicResource TkRailGapColumn}" />
+                            <ColumnDefinition Width="640" /><ColumnDefinition Width="32" /><ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="40" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="40" /><RowDefinition Height="930" /><RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- ===================== ŚRODKOWA TAFLA: okładka, nazwa, producent · rok, przyciski ===================== -->
+                        <Grid Grid.Row="1" Grid.Column="3" Style="{StaticResource DetailsEnter}">
+                            <Grid.RenderTransform>
+                                <TranslateTransform X="{Binding Source={StaticResource TkZeroDouble}}" />
+                            </Grid.RenderTransform>
+                            <Grid Margin="40,56,40,40" Style="{StaticResource DetailsGameChange}" Tag="{Binding NotifyOnTargetUpdated=True}">
+                            <StackPanel>
+                                <!-- Okładka w polu 400×600 wyrównana do dołu (promień 20, cień liczony raz: BitmapCache).
+                                     Niewidoczny obraz wyznacza proporcje, obraz rysuje pędzel z zaokrągleniem. Bez okładki: tło zastępcze z nazwą. -->
+                                <Grid Width="400" Height="600" HorizontalAlignment="Center">
+                                    <Grid x:Name="DCoverBox" VerticalAlignment="Bottom" HorizontalAlignment="Center">
+                                        <Grid.CacheMode><BitmapCache EnableClearType="False" SnapsToDevicePixels="False" /></Grid.CacheMode>
+                                        <Grid.Style>
+                                            <Style TargetType="Grid">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Source, ElementName=DCoverSizer}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Grid.Style>
+                                        <Image x:Name="DCoverSizer" Source="{Binding CoverImageObject, Mode=OneWay}" Opacity="0"
+                                               MaxWidth="400" MaxHeight="600" Stretch="Uniform" />
+                                        <Border CornerRadius="20" Effect="{StaticResource TkCoverShadowEffect}">
+                                            <Border.Background>
+                                                <ImageBrush ImageSource="{Binding Source, ElementName=DCoverSizer}" Stretch="Fill" />
+                                            </Border.Background>
+                                        </Border>
+                                    </Grid>
+                                    <Grid Width="400" Height="600" VerticalAlignment="Bottom">
+                                        <Grid.Style>
+                                            <Style TargetType="Grid">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Source, ElementName=DCoverSizer}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Grid.Style>
+                                        <Border CornerRadius="20" Background="{DynamicResource TkFallbackRadialBrush}" Effect="{StaticResource TkCoverShadowEffect}" />
+                                        <Border CornerRadius="20" Background="{StaticResource TkFallbackDotsBrush}" />
+                                        <TextBlock Text="{Binding DisplayName, Mode=OneWay}" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont36}" FontWeight="SemiBold"
+                                                   TextWrapping="Wrap" TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                   Margin="32" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Grid>
+
+                                <!-- Nazwa gry: jedna linia z wielokropkiem. Krój jak tytuł pod okładką na ekranie głównym
+                                     (TkCenterCardTop w Constants.xaml): 32 Light, kolor tekstu z kryciem 82% (decyzja Adriana 02.12.2026;
+                                     wcześniej 30 SemiBold w pełnym kolorze) -->
+                                <TextBlock Text="{Binding DisplayName, Mode=OneWay}" Style="{StaticResource TkCardText}" Opacity="0.82" Margin="0,30,0,0"
+                                           FontSize="{DynamicResource TkFont32}" FontWeight="Light" TextAlignment="Center" TextWrapping="NoWrap"
+                                           TextTrimming="CharacterEllipsis" />
+                                <!-- Producent · rok (puste części znikają razem z kropką) -->
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                                    <TextBlock x:Name="DDeveloper" MaxWidth="400" Text="{Binding Developers[0].Name, Mode=OneWay, FallbackValue=''}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource MetaText}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Developers.Count, Mode=OneWay, FallbackValue=0}" Value="0">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text=" · ">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource MetaText}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding Visibility, ElementName=DDeveloper}" Value="Visible" />
+                                                            <Condition Binding="{Binding Visibility, ElementName=DYear}" Value="Visible" />
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock x:Name="DYear" Text="{Binding ReleaseYear, Mode=OneWay}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource MetaText}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ReleaseYear, Mode=OneWay}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+
+                                <!-- Przyciski: Graj / Instaluj / Zatrzymaj (treść ustawia Playnite) i menu gry; fokus przy wejściu na Graj -->
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,30,0,0">
+                                    <ButtonEx x:Name="PART_ButtonContext" Style="{StaticResource TkPillButtonPrimary}" Margin="0,0,16,0"
+                                              pbeh:FocusBahaviors.OnVisibilityFocus="True">
+                                        <ButtonEx.ContentTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock x:Name="Glyph" Style="{StaticResource TkButtonGlyph}" Text="&#xF5B0;" />
+                                                    <TextBlock Style="{StaticResource TkButtonText}" Text="{Binding}" />
+                                                </StackPanel>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding DataContext.IsInstalled, RelativeSource={RelativeSource AncestorType=ButtonEx}, Mode=OneWay}" Value="False">
+                                                        <Setter TargetName="Glyph" Property="Text" Value="&#xE896;" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding DataContext.IsRunning, RelativeSource={RelativeSource AncestorType=ButtonEx}, Mode=OneWay}" Value="True">
+                                                        <Setter TargetName="Glyph" Property="Text" Value="&#xE71A;" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding DataContext.IsLaunching, RelativeSource={RelativeSource AncestorType=ButtonEx}, Mode=OneWay}" Value="True">
+                                                        <Setter TargetName="Glyph" Property="Text" Value="&#xE71A;" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ButtonEx.ContentTemplate>
+                                    </ButtonEx>
+                                    <ButtonEx x:Name="PART_ButtonOptions" Style="{StaticResource TkRoundButton}"
+                                              AutomationProperties.Name="{DynamicResource LOCGameMenu}">
+                                        <TextBlock Style="{StaticResource TkButtonGlyph}" Text="&#xE712;" />
+                                    </ButtonEx>
+                                </StackPanel>
+                            </StackPanel>
+                            </Grid>
+                        </Grid>
+
+                        <!-- ===================== PRAWA STRONA: dwie tafle (rysuje je ekran główny, MorphRightTopH / MorphRightBottomH) =====================
+                             Górna 440: zegar i bateria (rysuje ekran główny), biblioteka · platformy · gatunki, HowLongToBeat.
+                             Dolna 458 (po odstępie 32, jak między taflami): tylko opis. Bez logo (decyzja Adriana 29.11.2026). -->
+                        <Grid Grid.Row="1" Grid.Column="5" Style="{StaticResource DetailsEnter}">
+                            <Grid.RenderTransform>
+                                <TranslateTransform X="{Binding Source={StaticResource TkZeroDouble}}" />
+                            </Grid.RenderTransform>
+                        <Grid Style="{StaticResource DetailsGameChange}" Tag="{Binding NotifyOnTargetUpdated=True}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="440" />
+                                <RowDefinition Height="32" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!-- ===== Górna tafla =====
+                                 Wiersz 0: miejsce na status (bateria, zegar) rysowany przez ekran główny.
+                                 Wiersz 1: dwa bloki obok siebie, układ zależny od dodatków i danych gry, bez presetów
+                                 (decyzja Adriana 03.12.2026):
+                                   HLTB i osiągnięcia  → HLTB | osiągnięcia;
+                                   tylko HLTB          → HLTB | dane gry;
+                                   tylko osiągnięcia   → dane gry | osiągnięcia;
+                                   żadnego             → dane gry na całą szerokość w dwóch kolumnach (więcej pól, bez pustych miejsc).
+                                 HLTB „jest”, gdy dodatek ma dane dla gry i HLTB w szczegółach jest włączone w opcjach; osiągnięcia,
+                                 gdy Playnite Achievements ma osiągnięcia gry. -->
+                            <Grid Grid.Row="0" Margin="48,32,48,26">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="60" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="1" Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Lewy blok: HowLongToBeat (bez danych, bez dodatku albo wyłączony w opcjach znika) -->
+                                <Grid x:Name="HltbHost" Grid.Column="0">
+                                <Border x:Name="HltbBlock">
+                                    <Border.Style>
+                                        <Style TargetType="Border" BasedOn="{StaticResource TopBlock}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=HowLongToBeat, Path=HasData}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel>
+                                        <!-- Progi z dodatku (sekundy), podane dalej przez ElementName -->
+                                        <TextBlock x:Name="HltbMain" Visibility="Collapsed" Tag="{PluginSettings Plugin=HowLongToBeat, Path=MainStory}" />
+                                        <TextBlock x:Name="HltbExtra" Visibility="Collapsed" Tag="{PluginSettings Plugin=HowLongToBeat, Path=MainExtra}" />
+                                        <TextBlock x:Name="HltbComplete" Visibility="Collapsed" Tag="{PluginSettings Plugin=HowLongToBeat, Path=Completionist}" />
+
+                                        <!-- Nagłówek: „Czas przejścia” + etykieta źródła -->
+                                        <DockPanel LastChildFill="True">
+                                            <Border DockPanel.Dock="Right" CornerRadius="11" BorderThickness="2" BorderBrush="{DynamicResource TkLineBrush}"
+                                                    Padding="8,1,8,1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                                <TextBlock Text="HLTB" Style="{StaticResource TkCardTextMuted}" FontSize="{DynamicResource TkFont14}" />
+                                            </Border>
+                                            <TextBlock Text="{DynamicResource LOCGlassniteTimeToBeat}" Style="{StaticResource TkHeaderText}"
+                                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+
+                                        <!-- Dwie liczby: czas gry | procent drogi do 100% -->
+                                        <Grid Margin="0,10,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Bottom">
+                                                <!-- Viewbox tylko zmniejsza: w wąskim bloku (16:10) liczba mieści się w całości -->
+                                                <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                                    <TextBlock Style="{StaticResource TkPlaytimeText}" Tag="{Binding Playtime, Mode=OneWay}"
+                                                               FontSize="{DynamicResource TkFont34}" FontWeight="Light" TextTrimming="None" />
+                                                </Viewbox>
+                                                <TextBlock Text="{DynamicResource LOCGlassniteYourPlaytime}" Style="{StaticResource TkCardText}"
+                                                           FontSize="{DynamicResource TkFont15}" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Margin="16,0,0,0"
+                                                        Style="{StaticResource HltbThreshold}" Tag="{Binding Tag, ElementName=HltbComplete}">
+                                                <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont34}" FontWeight="Light"
+                                                           Foreground="{DynamicResource TkAccentBrush}" HorizontalAlignment="Right">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding Mode="OneWay" Converter="{StaticResource MathConverter}" FallbackValue=""
+                                                                      ConverterParameter="y &gt; 0 ? Format(z, Round(Min(100, x / y * 100))) : Format(z, 0)">
+                                                            <Binding Path="Playtime" Mode="OneWay" TargetNullValue="{StaticResource TkZeroDouble}" FallbackValue="{StaticResource TkZeroDouble}" />
+                                                            <Binding Path="Tag" ElementName="HltbComplete" Mode="OneWay" TargetNullValue="{StaticResource TkZeroDouble}" FallbackValue="{StaticResource TkZeroDouble}" />
+                                                            <Binding Path="Resources[LOCGlassnitePercentFormat]" Source="{x:Static Application.Current}"
+                                                                     TargetNullValue="{}{0}%" FallbackValue="{}{0}%" />
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                                <TextBlock Style="{StaticResource TkCardTextMuted}" FontSize="{DynamicResource TkFont15}" HorizontalAlignment="Right">
+                                                    <Run Text="{DynamicResource LOCGlassniteWayTo100}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <!-- Trzy paski jeden nad drugim: Fabuła / + Dodatki / 100%. Nazwa z lewej, czas progu z prawej.
+                                             Każdy liczy się osobno: czas gry / czas progu (od zera). -->
+                                        <StackPanel Margin="0,3,0,0">
+                                            <StackPanel Margin="0,11,0,0" Style="{StaticResource HltbThreshold}" Tag="{Binding Tag, ElementName=HltbMain}">
+                                            <DockPanel LastChildFill="True">
+                                                <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0" Tag="{Binding Tag, ElementName=HltbMain, Mode=OneWay}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource TkPlaytimeText}">
+                                                            <Setter Property="FontSize" Value="{DynamicResource TkFont15}" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource TkTextMutedBrush}" />
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock Style="{StaticResource SegmentLabel}" FontWeight="Light" TextTrimming="CharacterEllipsis"
+                                                           Tag="{Binding Tag, ElementName=HltbMain}" Text="{DynamicResource LOCGlassniteHltbMain}" />
+                                            </DockPanel>
+                                            <ProgressBar Template="{StaticResource SegmentTemplate0}" Height="10" Margin="0,5,0,0" Focusable="False"
+                                                         Minimum="0"
+                                                         Maximum="{Binding Tag, ElementName=HltbMain, Mode=OneWay, Converter={StaticResource MathConverter}, ConverterParameter='Max(x, 1)', FallbackValue={StaticResource TkOneDouble}, TargetNullValue={StaticResource TkOneDouble}}"
+                                                         Value="{Binding Playtime, Mode=OneWay, Converter={StaticResource MathConverter}, ConverterParameter='x', FallbackValue={StaticResource TkZeroDouble}, TargetNullValue={StaticResource TkZeroDouble}}" />
+                                            </StackPanel>
+
+                                            <StackPanel Margin="0,11,0,0" Style="{StaticResource HltbThreshold}" Tag="{Binding Tag, ElementName=HltbExtra}">
+                                            <DockPanel LastChildFill="True">
+                                                <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0" Tag="{Binding Tag, ElementName=HltbExtra, Mode=OneWay}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource TkPlaytimeText}">
+                                                            <Setter Property="FontSize" Value="{DynamicResource TkFont15}" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource TkTextMutedBrush}" />
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock Style="{StaticResource SegmentLabel}" FontWeight="Light" TextTrimming="CharacterEllipsis"
+                                                           Tag="{Binding Tag, ElementName=HltbExtra}" Text="{DynamicResource LOCGlassniteHltbExtraShort}" />
+                                            </DockPanel>
+                                            <ProgressBar Template="{StaticResource SegmentTemplate1}" Height="10" Margin="0,5,0,0" Focusable="False"
+                                                         Minimum="0"
+                                                         Maximum="{Binding Tag, ElementName=HltbExtra, Mode=OneWay, Converter={StaticResource MathConverter}, ConverterParameter='Max(x, 1)', FallbackValue={StaticResource TkOneDouble}, TargetNullValue={StaticResource TkOneDouble}}"
+                                                         Value="{Binding Playtime, Mode=OneWay, Converter={StaticResource MathConverter}, ConverterParameter='x', FallbackValue={StaticResource TkZeroDouble}, TargetNullValue={StaticResource TkZeroDouble}}" />
+                                            </StackPanel>
+
+                                            <StackPanel Margin="0,11,0,0" Style="{StaticResource HltbThreshold}" Tag="{Binding Tag, ElementName=HltbComplete}">
+                                            <DockPanel LastChildFill="True">
+                                                <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0" Tag="{Binding Tag, ElementName=HltbComplete, Mode=OneWay}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource TkPlaytimeText}">
+                                                            <Setter Property="FontSize" Value="{DynamicResource TkFont15}" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource TkTextMutedBrush}" />
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock Style="{StaticResource SegmentLabel}" FontWeight="Light" TextTrimming="CharacterEllipsis"
+                                                           Tag="{Binding Tag, ElementName=HltbComplete}" Text="{DynamicResource LOCGlassniteHltbComplete}" />
+                                            </DockPanel>
+                                            <ProgressBar Template="{StaticResource SegmentTemplate2}" Height="10" Margin="0,5,0,0" Focusable="False"
+                                                         Minimum="0"
+                                                         Maximum="{Binding Tag, ElementName=HltbComplete, Mode=OneWay, Converter={StaticResource MathConverter}, ConverterParameter='Max(x, 1)', FallbackValue={StaticResource TkOneDouble}, TargetNullValue={StaticResource TkOneDouble}}"
+                                                         Value="{Binding Playtime, Mode=OneWay, Converter={StaticResource MathConverter}, ConverterParameter='x', FallbackValue={StaticResource TkZeroDouble}, TargetNullValue={StaticResource TkZeroDouble}}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                                </Grid>
+
+                                <!-- Dane gry (teksty Playnite) w miejscu brakującego dodatku. Puste wiersze znikają; nadmiar ucina dół bloku.
+                                     Kolejność według ważności: w połowie szerokości mieści się ok. 7 pierwszych pól. Bez obu dodatków
+                                     blok zajmuje całą szerokość i układa pola w dwóch kolumnach (UniformGrid pomija zwinięte wiersze),
+                                     więc widać ok. 14 pól zamiast rozciągniętej listy. Odstęp między kolumnami 28: wiersze mają margines
+                                     14 po bokach, siatka -14. Czas gry tylko bez HLTB (inaczej jest w bloku HLTB). -->
+                                <Border x:Name="DataBlock" Padding="24,8,24,10" ClipToBounds="True">
+                                    <Border.Style>
+                                        <Style TargetType="Border" BasedOn="{StaticResource TopBlock}">
+                                            <Setter Property="Grid.Column" Value="2" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsVisible, ElementName=HltbBlock}" Value="False">
+                                                    <Setter Property="Grid.Column" Value="0" />
+                                                </DataTrigger>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding IsVisible, ElementName=HltbBlock}" Value="False" />
+                                                        <Condition Binding="{Binding Visibility, ElementName=AchBlock}" Value="Collapsed" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Grid.ColumnSpan" Value="3" />
+                                                </MultiDataTrigger>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding IsVisible, ElementName=HltbBlock}" Value="True" />
+                                                        <Condition Binding="{Binding Visibility, ElementName=AchBlock}" Value="Visible" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <!-- StackPanel: nieograniczona wysokość dla siatki (UniformGrid dzieliłby wysokość bloku na wszystkie
+                                         wiersze i je ściskał); nadmiar ucina blok -->
+                                    <StackPanel>
+                                    <UniformGrid VerticalAlignment="Top" Margin="-14,0,-14,0">
+                                        <UniformGrid.Style>
+                                            <Style TargetType="UniformGrid">
+                                                <Setter Property="Columns" Value="1" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Path=(Grid.ColumnSpan), ElementName=DataBlock}" Value="3">
+                                                        <Setter Property="Columns" Value="2" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </UniformGrid.Style>
+                                        <ContentControl Style="{StaticResource DataRow}" Tag="{DynamicResource LOCLibrary}"
+                                                        Content="{Binding Library, Mode=OneWay}" />
+                                        <ContentControl Style="{StaticResource DataRow}" Tag="{DynamicResource LOCPlatformTitle}"
+                                                        Content="{Binding Platforms, Mode=OneWay, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}" />
+                                        <ContentControl Style="{StaticResource DataRow}" Tag="{DynamicResource LOCGenreLabel}"
+                                                        Content="{Binding Genres, Mode=OneWay, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}" />
+                                        <ContentControl Tag="{DynamicResource LOCTimePlayed}">
+                                            <ContentControl.Content>
+                                                <MultiBinding Mode="OneWay" Converter="{StaticResource MathConverter}" FallbackValue=""
+                                                              ConverterParameter="x &lt; 3600 ? Format(z, Floor(x / 60)) : Format(y, Floor(x / 3600), Floor(x / 60) - Floor(x / 3600) * 60)">
+                                                    <Binding Path="Playtime" Mode="OneWay" TargetNullValue="{StaticResource TkZeroDouble}" FallbackValue="{StaticResource TkZeroDouble}" />
+                                                    <Binding Path="Resources[LOCGlassniteTimeHoursFormat]" Source="{x:Static Application.Current}"
+                                                             TargetNullValue="{}{0}h {1}m" FallbackValue="{}{0}h {1}m" />
+                                                    <Binding Path="Resources[LOCGlassniteTimeMinutesFormat]" Source="{x:Static Application.Current}"
+                                                             TargetNullValue="{}{0}m" FallbackValue="{}{0}m" />
+                                                </MultiBinding>
+                                            </ContentControl.Content>
+                                            <ContentControl.Style>
+                                                <Style TargetType="ContentControl" BasedOn="{StaticResource DataRow}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Playtime, Mode=OneWay}" Value="0">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsVisible, ElementName=HltbBlock}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ContentControl.Style>
+                                        </ContentControl>
+                                        <ContentControl Style="{StaticResource DataRow}" Tag="{DynamicResource LOCCompletionStatus}"
+                                                        Content="{Binding CompletionStatus.Name, Mode=OneWay}" />
+                                        <ContentControl Tag="{DynamicResource LOCInstallSizeLabel}"
+                                                        Content="{Binding InstallSize, Mode=OneWay, Converter={StaticResource NullableUlongBytesSizeToStringConverter}}">
+                                            <ContentControl.Style>
+                                                <Style TargetType="ContentControl" BasedOn="{StaticResource DataRow}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding InstallSize, Mode=OneWay}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding InstallSize, Mode=OneWay}" Value="0">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ContentControl.Style>
+                                        </ContentControl>
+                                        <ContentControl Tag="{DynamicResource LOCLastPlayed}"
+                                                        Content="{Binding LastActivity, Mode=OneWay, Converter={StaticResource DateTimeToLastPlayedConverter}}">
+                                            <ContentControl.Style>
+                                                <Style TargetType="ContentControl" BasedOn="{StaticResource DataRow}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding LastActivity, Mode=OneWay}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ContentControl.Style>
+                                        </ContentControl>
+                                        <ContentControl Style="{StaticResource DataRow}" Tag="{DynamicResource LOCGameReleaseDateTitle}"
+                                                        Content="{Binding ReleaseDate, Mode=OneWay, Converter={StaticResource ReleaseDateToStringConverter}}" />
+                                        <!-- Dalsze pola: widać je głównie w układzie na całą szerokość (bez obu dodatków) -->
+                                        <ContentControl Style="{StaticResource DataRow}" Tag="{DynamicResource LOCGameDevelopersTitle}"
+                                                        Content="{Binding Developers, Mode=OneWay, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}" />
+                                        <ContentControl Style="{StaticResource DataRow}" Tag="{DynamicResource LOCGamePublishersTitle}"
+                                                        Content="{Binding Publishers, Mode=OneWay, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}" />
+                                        <ContentControl Style="{StaticResource DataRow}" Tag="{DynamicResource LOCSeriesLabel}"
+                                                        Content="{Binding Series, Mode=OneWay, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}" />
+                                        <ContentControl Style="{StaticResource DataRow}" Tag="{DynamicResource LOCFeaturesLabel}"
+                                                        Content="{Binding Features, Mode=OneWay, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}" />
+                                        <ContentControl Style="{StaticResource DataRow}" Tag="{DynamicResource LOCAgeRatingLabel}"
+                                                        Content="{Binding AgeRatings, Mode=OneWay, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}" />
+                                        <ContentControl Style="{StaticResource DataRow}" Tag="{DynamicResource LOCCriticScore}"
+                                                        Content="{Binding CriticScore, Mode=OneWay}" />
+                                        <ContentControl Style="{StaticResource DataRow}" Tag="{DynamicResource LOCCommunityScore}"
+                                                        Content="{Binding CommunityScore, Mode=OneWay}" />
+                                        <ContentControl Tag="{DynamicResource LOCPlayCountLabel}" Content="{Binding PlayCount, Mode=OneWay}">
+                                            <ContentControl.Style>
+                                                <Style TargetType="ContentControl" BasedOn="{StaticResource DataRow}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding PlayCount, Mode=OneWay}" Value="0">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ContentControl.Style>
+                                        </ContentControl>
+                                        <ContentControl Style="{StaticResource DataRow}" Tag="{DynamicResource LOCSourceLabel}"
+                                                        Content="{Binding Source.Name, Mode=OneWay}" />
+                                        <ContentControl Style="{StaticResource DataRow}" Tag="{DynamicResource LOCDateAddedLabel}"
+                                                        Content="{Binding Added, Mode=OneWay, Converter={StaticResource NullableDateToStringConverter}}" />
+                                    </UniformGrid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Prawy blok: osiągnięcia (dodatek Playnite Achievements), zawsze z prawej, gdy gra ma osiągnięcia
+                                     (HasAchievements); inaczej w tym miejscu są dane gry. Dane z PluginSettings (zaznaczona gra dodatku).
+                                     Układ jak blok HLTB: nagłówek, liczba odblokowanych | procent, pasek, ostatnie odblokowane,
+                                     rząd ikon od najnowszych (zablokowane przygaszone, nadmiar ucięty). -->
+                                <Border x:Name="AchBlock" Grid.Column="2" ClipToBounds="True">
+                                    <Border.Style>
+                                        <Style TargetType="Border" BasedOn="{StaticResource TopBlock}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=PlayniteAchievements, Path=HasAchievements}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel>
+                                        <!-- Liczby z dodatku, podane dalej przez ElementName (MultiBinding nie przyjmie PluginSettings) -->
+                                        <FrameworkElement x:Name="AchUnlockedCount" Visibility="Collapsed" Tag="{PluginSettings Plugin=PlayniteAchievements, Path=UnlockedCount}" />
+                                        <FrameworkElement x:Name="AchTotalCount" Visibility="Collapsed" Tag="{PluginSettings Plugin=PlayniteAchievements, Path=AchievementCount}" />
+                                        <!-- Nagłówek -->
+                                        <TextBlock Text="{DynamicResource LOCGlassniteAchievements}" Style="{StaticResource TkHeaderText}"
+                                                   TextTrimming="CharacterEllipsis" />
+
+                                        <!-- Odblokowane / wszystkie | procent -->
+                                        <Grid Margin="0,10,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Bottom">
+                                                <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                                    <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont34}" FontWeight="Light">
+                                                        <TextBlock.Text>
+                                                            <MultiBinding StringFormat="{}{0} / {1}" FallbackValue="">
+                                                                <Binding Path="Tag" ElementName="AchUnlockedCount" />
+                                                                <Binding Path="Tag" ElementName="AchTotalCount" />
+                                                            </MultiBinding>
+                                                        </TextBlock.Text>
+                                                    </TextBlock>
+                                                </Viewbox>
+                                                <TextBlock Text="{DynamicResource LOCGlassniteAchUnlocked}" Style="{StaticResource TkCardText}"
+                                                           FontSize="{DynamicResource TkFont15}" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Margin="16,0,0,0">
+                                                <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont34}" FontWeight="Light"
+                                                           Foreground="{DynamicResource TkAccentBrush}" HorizontalAlignment="Right"
+                                                           Text="{PluginSettings Plugin=PlayniteAchievements, Path=ProgressPercentage, StringFormat={}{0:0}%}" />
+                                                <TextBlock Text="{DynamicResource LOCGlassniteAchCompleted}" Style="{StaticResource TkCardTextMuted}"
+                                                           FontSize="{DynamicResource TkFont15}" HorizontalAlignment="Right" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <ProgressBar Style="{StaticResource TkThinBar}" Margin="0,12,0,0" Minimum="0" Maximum="100" Focusable="False"
+                                                     Value="{PluginSettings Plugin=PlayniteAchievements, Path=ProgressPercentage, FallbackValue=0}" />
+
+                                        <!-- Ostatnio odblokowane: ikona, nazwa, data (brak: tekst „nie odblokowano”) -->
+                                        <DockPanel Margin="0,16,0,0" LastChildFill="True"
+                                                   DataContext="{PluginSettings Plugin=PlayniteAchievements, Path=LatestAchievementData}">
+                                            <DockPanel.Style>
+                                                <Style TargetType="DockPanel">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </DockPanel.Style>
+                                            <Border DockPanel.Dock="Left" Width="48" Height="48" CornerRadius="10" Margin="0,0,14,0"
+                                                    Background="{DynamicResource TkFallbackRadialBrush}" Opacity="{DynamicResource TkMediaOpacity}">
+                                                <Border CornerRadius="10">
+                                                    <Border.Background>
+                                                        <ImageBrush ImageSource="{Binding Icon, IsAsync=True}" Stretch="UniformToFill" />
+                                                    </Border.Background>
+                                                </Border>
+                                            </Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource TkCardTextMuted}" FontSize="{DynamicResource TkFont14}" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{DynamicResource LOCGlassniteAchLatest}" /><Run Text=" · " /><Run Text="{Binding DateUnlocked, Mode=OneWay, StringFormat=d}" />
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding DisplayName}" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont18}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <TextBlock Text="{DynamicResource LOCGlassniteAchNoneYet}" Margin="0,18,0,0" FontSize="{DynamicResource TkFont16}" TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource TkCardTextMuted}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{PluginSettings Plugin=PlayniteAchievements, Path=UnlockedCount}" Value="0">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+
+                                        <!-- Rząd ikon od najnowszych: odblokowane z kryciem TkMediaOpacity (0,5), zablokowane TkMediaLockedOpacity (0,2); nadmiar ucina blok -->
+                                        <ItemsControl Margin="0,16,0,0" Height="40" ClipToBounds="True" Focusable="False"
+                                                      ItemsSource="{PluginSettings Plugin=PlayniteAchievements, Path=AchievementsNewestFirst}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border x:Name="AchIcon" Width="40" Height="40" CornerRadius="8" Margin="0,0,8,0"
+                                                            Background="{DynamicResource TkFallbackRadialBrush}" Opacity="{DynamicResource TkMediaLockedOpacity}">
+                                                        <Border CornerRadius="8">
+                                                            <Border.Background>
+                                                                <ImageBrush ImageSource="{Binding Icon, IsAsync=True}" Stretch="UniformToFill" />
+                                                            </Border.Background>
+                                                        </Border>
+                                                    </Border>
+                                                    <DataTemplate.Triggers>
+                                                        <DataTrigger Binding="{Binding Unlocked}" Value="True">
+                                                            <Setter TargetName="AchIcon" Property="Opacity" Value="{DynamicResource TkMediaOpacity}" />
+                                                        </DataTrigger>
+                                                    </DataTemplate.Triggers>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            </Grid>
+
+                            <!-- ===== Dolna tafla =====
+                                 Zawsze bloki, bez presetów (decyzja Adriana 03.12.2026); układ zależy od danych gry i dodatków:
+                                   media i opis  → media | opis (A na opisie rozciąga go na oba bloki, kolejne A wraca);
+                                   tylko opis    → opis na całą szerokość;
+                                   tylko media   → media na całą szerokość (duże logo);
+                                   nic           → blok opisu na całą szerokość z napisem „Brak opisu”.
+                                 Media: zrzuty ekranu z Screenshot Utilities (HerrKnarz; zrzuty daje dostawca, np. Steam), a bez nich
+                                 logo z Extra Metadata Loader (dodatek zainstalowany, logo włączone w opcjach,
+                                 plik ExtraMetadata\games\{Id}\Logo.png istnieje). -->
+                            <Grid Grid.Row="2" Margin="48,34,48,34">
+                                <!-- Przenikanie przy rozszerzaniu / zwijaniu opisu (prośba Adriana 04.12.2026): tafla wygasa w 150 ms,
+                                     w najciemniejszym momencie zmienia się układ (DescWideShown, opóźniony o 150 ms), potem rozjaśnia się w 300 ms.
+                                     Warunek jak w DescWideShown; FillBehavior="Stop", bo animacja kończy na wartości bazowej 1. -->
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding Tag, ElementName=DBottomState}" Value="Both" />
+                                                    <Condition Binding="{Binding Tag, ElementName=DescWideProbe}" Value="1" />
+                                                    <Condition Binding="{Binding Tag, ElementName=DescFocusProbe}" Value="True" />
+                                                </MultiDataTrigger.Conditions>
+                                                <MultiDataTrigger.EnterActions>
+                                                    <BeginStoryboard>
+                                                        <Storyboard FillBehavior="Stop">
+                                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                                <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                                                <EasingDoubleKeyFrame KeyTime="0:0:0.45" Value="1"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                                            </DoubleAnimationUsingKeyFrames>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </MultiDataTrigger.EnterActions>
+                                                <MultiDataTrigger.ExitActions>
+                                                    <BeginStoryboard>
+                                                        <Storyboard FillBehavior="Stop">
+                                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                                <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                                                <EasingDoubleKeyFrame KeyTime="0:0:0.45" Value="1"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                                            </DoubleAnimationUsingKeyFrames>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </MultiDataTrigger.ExitActions>
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Źródła danych: zawsze w drzewie, niezależnie od tego, który blok jest widoczny. -->
+                                <TextBlock x:Name="DConfigPath" Visibility="Collapsed" Text="{Api Paths.ConfigurationPath}" />
+                                <TextBlock x:Name="DLogoPath" Visibility="Collapsed">
+                                    <TextBlock.Text>
+                                        <MultiBinding StringFormat="{}{0}\ExtraMetadata\games\{1}\Logo.png" FallbackValue="" TargetNullValue="">
+                                            <Binding Path="Text" ElementName="DConfigPath" />
+                                            <Binding Path="Id" Mode="OneWay" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+
+                                <!-- Zrzuty ekranu (Screenshot Utilities): grupy zrzutów wybranej gry z ustawień dodatku. Dodatek sam wczytuje je
+                                     przy zmianie gry (najpierw czyści listę, nowe daje po ok. 0,5 s). Grupa: pierwsza, a gdy jest pusta, druga
+                                     (np. pusta grupa własnych zrzutów przed grupą Steam). Bez dodatku źródło jest puste (null). -->
+                                <FrameworkElement x:Name="DShotsSource" Visibility="Collapsed"
+                                                  Tag="{PluginSettings Plugin=ScreenshotUtilities, Path=CurrentScreenshotGroups}" />
+                                <FrameworkElement x:Name="DShotsGroup" Visibility="Collapsed">
+                                    <FrameworkElement.Style>
+                                        <Style TargetType="FrameworkElement">
+                                            <Setter Property="Tag" Value="{Binding Tag[0], ElementName=DShotsSource, FallbackValue={x:Null}}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Tag[0].Screenshots.Count, ElementName=DShotsSource, FallbackValue=0}" Value="0">
+                                                    <Setter Property="Tag" Value="{Binding Tag[1], ElementName=DShotsSource, FallbackValue={x:Null}}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </FrameworkElement.Style>
+                                </FrameworkElement>
+                                <!-- Zegar zrzutów: po każdej zmianie gry (i przy pierwszym wczytaniu) krycie 0 przez 1 s, potem 1.
+                                     Dopóki 0, a zrzutów jeszcze nie ma, blok mediów czeka pusty (stan Wait), żeby logo nie mignęło
+                                     przed galerią, a opis nie rozszerzał się i nie zwężał z powrotem. -->
+                                <FrameworkElement x:Name="DShotsTimer" Visibility="Collapsed" Tag="{Binding Id, Mode=OneWay, NotifyOnTargetUpdated=True}">
+                                    <FrameworkElement.Triggers>
+                                        <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                        <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                                        <DiscreteDoubleKeyFrame KeyTime="0:0:1" Value="1" />
+                                                    </DoubleAnimationUsingKeyFrames>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </EventTrigger>
+                                        <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                        <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                                        <DiscreteDoubleKeyFrame KeyTime="0:0:1" Value="1" />
+                                                    </DoubleAnimationUsingKeyFrames>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </EventTrigger>
+                                    </FrameworkElement.Triggers>
+                                </FrameworkElement>
+
+                                <!-- Co jest w bloku mediów: Shots / Logo / Wait / None. Kolejność wyzwalaczy = pierwszeństwo (ostatni wygrywa). -->
+                                <FrameworkElement x:Name="DMediaProbe" Visibility="Collapsed">
+                                    <FrameworkElement.Style>
+                                        <Style TargetType="FrameworkElement">
+                                            <Setter Property="Tag" Value="Logo" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Source, ElementName=DLogoImage}" Value="{x:Null}">
+                                                    <Setter Property="Tag" Value="None" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginStatus Plugin=ExtraMetadataLoader_705fdbca-e1fc-4004-b839-1d040b8b4429, Status=Installed}" Value="False">
+                                                    <Setter Property="Tag" Value="None" />
+                                                </DataTrigger>
+                                                <!-- Dodatek zrzutów jest, zegar jeszcze biegnie, zrzutów jeszcze nie ma: czekamy -->
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{PluginStatus Plugin=ScreenshotUtilities_485d682f-73e9-4d54-b16f-b8dd49e88f90, Status=Installed}" Value="True" />
+                                                        <Condition Binding="{Binding Opacity, ElementName=DShotsTimer}" Value="0" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Tag" Value="Wait" />
+                                                </MultiDataTrigger>
+                                                <!-- Zrzuty są: galeria (wygrywa ze wszystkim) -->
+                                                <DataTrigger Binding="{Binding Tag, ElementName=DShotsCountProbe}" Value="Yes">
+                                                    <Setter Property="Tag" Value="Shots" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </FrameworkElement.Style>
+                                </FrameworkElement>
+                                <!-- Czy wybrana grupa ma zrzuty: Yes / No -->
+                                <FrameworkElement x:Name="DShotsCountProbe" Visibility="Collapsed">
+                                    <FrameworkElement.Style>
+                                        <Style TargetType="FrameworkElement">
+                                            <Setter Property="Tag" Value="Yes" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Tag.Screenshots.Count, ElementName=DShotsGroup, FallbackValue=0, TargetNullValue=0}" Value="0">
+                                                    <Setter Property="Tag" Value="No" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginStatus Plugin=ScreenshotUtilities_485d682f-73e9-4d54-b16f-b8dd49e88f90, Status=Installed}" Value="False">
+                                                    <Setter Property="Tag" Value="No" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </FrameworkElement.Style>
+                                </FrameworkElement>
+                                <!-- Układ dolnej tafli: Both / DescOnly / MediaOnly. Brak mediów wygrywa z brakiem opisu
+                                     (wtedy blok opisu z napisem „Brak opisu”). -->
+                                <FrameworkElement x:Name="DBottomState" Visibility="Collapsed">
+                                    <FrameworkElement.Style>
+                                        <Style TargetType="FrameworkElement">
+                                            <Setter Property="Tag" Value="Both" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Description, Mode=OneWay}" Value="{x:Null}">
+                                                    <Setter Property="Tag" Value="MediaOnly" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Description, Mode=OneWay}" Value="">
+                                                    <Setter Property="Tag" Value="MediaOnly" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Tag, ElementName=DMediaProbe}" Value="None">
+                                                    <Setter Property="Tag" Value="DescOnly" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </FrameworkElement.Style>
+                                </FrameworkElement>
+
+                                <!-- Szeroki opis (przy mediach i opisie, decyzja Adriana 03.12.2026): A / kliknięcie na opisie rozciąga go
+                                     na oba bloki, kolejne A wraca. Licznik wciśnięć (Value ukrytego suwaka DescToggle, +1 przy każdym A), parzystość
+                                     w DescWideProbe (1 = szeroki). Wyjście fokusu z opisu zeruje licznik, więc po powrocie opis jest znowu wąski. -->
+                                <Slider x:Name="DescToggle" Visibility="Collapsed" Focusable="False" IsTabStop="False" Minimum="0" Maximum="1000000" SmallChange="1" Value="0" />
+                                <!-- Powiększony zrzut (decyzja Adriana 03.12.2026): tak samo licznik A na galerii (Value suwaka DShotsZoomToggle),
+                                     parzystość w DShotsZoomProbe (1 = powiększony); wyjście fokusu z galerii zeruje licznik. -->
+                                <Slider x:Name="DShotsZoomToggle" Visibility="Collapsed" Focusable="False" IsTabStop="False" Minimum="0" Maximum="1000000" SmallChange="1" Value="0" />
+                                <FrameworkElement x:Name="DShotsZoomProbe" Visibility="Collapsed"
+                                                  Tag="{Binding Value, ElementName=DShotsZoomToggle, Converter={StaticResource MathConverter}, ConverterParameter='x - Floor(x / 2) * 2', FallbackValue=0}" />
+                                <FrameworkElement x:Name="DescWideProbe" Visibility="Collapsed"
+                                                  Tag="{Binding Value, ElementName=DescToggle, Converter={StaticResource MathConverter}, ConverterParameter='x - Floor(x / 2) * 2', FallbackValue=0}" />
+                                <!-- Szeroki opis z opóźnieniem 150 ms (1 = szeroki): układ zmienia się dopiero, gdy tafla wygaśnie (przenikanie
+                                     w stylu Grid dolnej tafli). Sterowanie bez zmian: warunek ten sam co wcześniej, opóźnione jest tylko przełożenie
+                                     układu. SnapshotAndReplace: szybkie A-A zostawia bieżącą wartość do końca nowej animacji. -->
+                                <!-- Fokus w opisie / w galerii zrzutów (True / False) z fokusu logicznego okna, a nie IsKeyboardFocusWithin: otwarte okno
+                                     Playnite (menu ze Start itp.) zabiera fokus klawiatury, ale logiczny zostaje. Inaczej okno zwijało szeroki opis,
+                                     zamykało powiększony zrzut i gasiło ramkę fokusu w trakcie swojej animacji (Wiedza, ANALIZA punkt 92; 04.12.2026).
+                                     Opis: fokus ma panel HTML wewnątrz PART_HtmlDescription (StackPanel) albo sam ScrollViewer. Galeria: element listy
+                                     ze znacznikiem Tag = TkShotItem (TkScreenshotDotItem w Constants.xaml). -->
+                                <FrameworkElement x:Name="DescFocusProbe" Visibility="Collapsed">
+                                    <FrameworkElement.Style>
+                                        <Style TargetType="FrameworkElement">
+                                            <Setter Property="Tag" Value="False" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding (FocusManager.FocusedElement).Parent.Name, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue={x:Null}}" Value="PART_HtmlDescription">
+                                                    <Setter Property="Tag" Value="True" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding (FocusManager.FocusedElement).Name, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue={x:Null}}" Value="PART_ScrollHtmlDescription">
+                                                    <Setter Property="Tag" Value="True" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </FrameworkElement.Style>
+                                </FrameworkElement>
+                                <FrameworkElement x:Name="ShotsFocusProbe" Visibility="Collapsed">
+                                    <FrameworkElement.Style>
+                                        <Style TargetType="FrameworkElement">
+                                            <Setter Property="Tag" Value="False" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding (FocusManager.FocusedElement).Tag, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue={x:Null}}" Value="TkShotItem">
+                                                    <Setter Property="Tag" Value="True" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </FrameworkElement.Style>
+                                </FrameworkElement>
+                                <FrameworkElement x:Name="DescWideShown" Visibility="Collapsed" Tag="0">
+                                    <FrameworkElement.Style>
+                                        <Style TargetType="FrameworkElement">
+                                            <Style.Triggers>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding Tag, ElementName=DBottomState}" Value="Both" />
+                                                        <Condition Binding="{Binding Tag, ElementName=DescWideProbe}" Value="1" />
+                                                        <Condition Binding="{Binding Tag, ElementName=DescFocusProbe}" Value="True" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <MultiDataTrigger.EnterActions>
+                                                        <BeginStoryboard>
+                                                            <Storyboard>
+                                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Tag">
+                                                                    <DiscreteObjectKeyFrame KeyTime="0:0:0.15" Value="1" />
+                                                                </ObjectAnimationUsingKeyFrames>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </MultiDataTrigger.EnterActions>
+                                                    <MultiDataTrigger.ExitActions>
+                                                        <BeginStoryboard>
+                                                            <Storyboard>
+                                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Tag">
+                                                                    <DiscreteObjectKeyFrame KeyTime="0:0:0.15" Value="0" />
+                                                                </ObjectAnimationUsingKeyFrames>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </MultiDataTrigger.ExitActions>
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </FrameworkElement.Style>
+                                </FrameworkElement>
+
+                                <!-- Blok mediów: z lewej obok opisu, bez opisu na całą szerokość. Przy szerokim opisie ukryty
+                                     (Hidden, bez zmiany układu). -->
+                                <Border x:Name="DMediaBlock" Padding="24,18,24,20">
+                                    <Border.Style>
+                                        <Style TargetType="Border" BasedOn="{StaticResource TopBlock}">
+                                            <Setter Property="Grid.Column" Value="0" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Tag, ElementName=DBottomState}" Value="DescOnly">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Tag, ElementName=DBottomState}" Value="MediaOnly">
+                                                    <Setter Property="Grid.ColumnSpan" Value="3" />
+                                                </DataTrigger>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding Tag, ElementName=DBottomState}" Value="Both" />
+                                                        <Condition Binding="{Binding Tag, ElementName=DescWideShown}" Value="1" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Visibility" Value="Hidden" />
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Grid>
+                                        <!-- Galeria zrzutów (TkScreenshotsGallery w Constants.xaml): wypełnia blok; pojawia się z rozjaśnieniem 300 ms.
+                                             Po każdej zmianie listy zaznaczony jest pierwszy zrzut. -->
+                                        <Grid x:Name="DShotsHost">
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Tag, ElementName=DMediaProbe}" Value="Shots">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                            <DataTrigger.EnterActions>
+                                                                <BeginStoryboard>
+                                                                    <Storyboard>
+                                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.3">
+                                                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                                                        </DoubleAnimation>
+                                                                    </Storyboard>
+                                                                </BeginStoryboard>
+                                                            </DataTrigger.EnterActions>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <ListBox x:Name="DShotsList" Style="{StaticResource TkScreenshotsGallery}"
+                                                     ItemsSource="{Binding Tag.Screenshots, ElementName=DShotsGroup, FallbackValue={x:Null}}">
+                                                <!-- A z pada: Playnite nie zamienia go na Enter (tylko strzałki), tylko wysyła własne zdarzenie pada,
+                                                     które łapie GameControllerInputBinding. Polecenie Slider.IncreaseSmall na ukrytym suwaku = licznik +1. -->
+                                                <ListBox.InputBindings>
+                                                    <pin:GameControllerInputBinding Button="{Binding Path=(pin:GameControllerGesture.ConfirmationBinding)}"
+                                                                                    Command="{x:Static Slider.IncreaseSmall}" CommandTarget="{Binding ElementName=DShotsZoomToggle}" />
+                                                </ListBox.InputBindings>
+                                                <b:Interaction.Triggers>
+                                                    <bc:PropertyChangedTrigger Binding="{Binding Items.Count, ElementName=DShotsList}">
+                                                        <bc:ChangePropertyAction PropertyName="SelectedIndex" Value="0" />
+                                                    </bc:PropertyChangedTrigger>
+                                                    <!-- A (Enter) / kliknięcie: licznik powiększenia +1; zmiana fokusu (wejście / wyjście) go zeruje -->
+                                                    <bi:KeyTrigger Key="Return" ActiveOnFocus="True">
+                                                        <bc:ChangePropertyAction TargetName="DShotsZoomToggle" PropertyName="Value" Value="1" Increment="True" />
+                                                    </bi:KeyTrigger>
+                                                    <b:EventTrigger EventName="PreviewMouseLeftButtonUp">
+                                                        <bc:ChangePropertyAction TargetName="DShotsZoomToggle" PropertyName="Value" Value="1" Increment="True" />
+                                                    </b:EventTrigger>
+                                                    <bc:PropertyChangedTrigger Binding="{Binding Tag, ElementName=ShotsFocusProbe}">
+                                                        <bc:ChangePropertyAction TargetName="DShotsZoomToggle" PropertyName="Value" Value="0" />
+                                                    </bc:PropertyChangedTrigger>
+                                                </b:Interaction.Triggers>
+                                            </ListBox>
+                                        </Grid>
+                                        <!-- Logo: 220 w bloku obok opisu, 300 na całą szerokość. Z dodatkiem zrzutów logo przychodzi po zegarze
+                                             zrzutów (1 s), więc rozjaśnia się w 300 ms; bez dodatku od razu, bez rozjaśnienia. -->
+                                        <Grid x:Name="DLogoHost">
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Tag, ElementName=DMediaProbe}" Value="Logo">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding Tag, ElementName=DMediaProbe}" Value="Logo" />
+                                                                <Condition Binding="{PluginStatus Plugin=ScreenshotUtilities_485d682f-73e9-4d54-b16f-b8dd49e88f90, Status=Installed}" Value="True" />
+                                                            </MultiDataTrigger.Conditions>
+                                                            <MultiDataTrigger.EnterActions>
+                                                                <BeginStoryboard>
+                                                                    <Storyboard>
+                                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.3">
+                                                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                                                        </DoubleAnimation>
+                                                                    </Storyboard>
+                                                                </BeginStoryboard>
+                                                            </MultiDataTrigger.EnterActions>
+                                                        </MultiDataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <Image x:Name="DLogoImage" Stretch="Uniform"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   RenderOptions.BitmapScalingMode="Fant"
+                                                   Effect="{StaticResource TkLogoShadowEffect}"
+                                                   Source="{Binding Text, ElementName=DLogoPath, Converter={StaticResource TkCachedImageConverter}}">
+                                                <Image.CacheMode><BitmapCache EnableClearType="False" SnapsToDevicePixels="False" /></Image.CacheMode>
+                                                <Image.Style>
+                                                    <Style TargetType="Image">
+                                                        <Setter Property="MaxHeight" Value="220" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Tag, ElementName=DBottomState}" Value="MediaOnly">
+                                                                <Setter Property="MaxHeight" Value="300" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Image.Style>
+                                            </Image>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Fokus na opisie (pad: przewijanie opisu): biała ramka 2 z poświatą i lekkim rozjaśnieniem pod tekstem,
+                                     jak fokus przycisków, dokładnie na ramce bloku opisu (promień 22). Pod tekstem, więc go nie przygasza.
+                                     Wcześniej był tylko kropkowany prostokąt WPF, prawie niewidoczny (zgłoszenie Adriana 01.12.2026). -->
+                                <Border IsHitTestVisible="False" BorderThickness="2" Opacity="0" CornerRadius="22"
+                                        BorderBrush="{DynamicResource TkFocusFillBrush}" Background="{StaticResource TkWhite07Brush}"
+                                        Effect="{DynamicResource TkFocusGlowEffect}">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Grid.Column" Value="2" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Tag, ElementName=DBottomState}" Value="DescOnly">
+                                                    <Setter Property="Grid.Column" Value="0" />
+                                                    <Setter Property="Grid.ColumnSpan" Value="3" />
+                                                </DataTrigger>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding Tag, ElementName=DBottomState}" Value="Both" />
+                                                        <Condition Binding="{Binding Tag, ElementName=DescWideShown}" Value="1" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Grid.Column" Value="0" />
+                                                    <Setter Property="Grid.ColumnSpan" Value="3" />
+                                                </MultiDataTrigger>
+                                                <DataTrigger Binding="{Binding Tag, ElementName=DescFocusProbe}" Value="True">
+                                                    <DataTrigger.EnterActions>
+                                                        <BeginStoryboard>
+                                                            <Storyboard>
+                                                                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.16" Value="1"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                                                </DoubleAnimationUsingKeyFrames>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </DataTrigger.EnterActions>
+                                                    <DataTrigger.ExitActions>
+                                                        <BeginStoryboard>
+                                                            <Storyboard>
+                                                                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.12" Value="0" />
+                                                                </DoubleAnimationUsingKeyFrames>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </DataTrigger.ExitActions>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                </Border>
+
+                                <!-- Opis: z prawej obok mediów, bez mediów na całą szerokość, bez opisu (przy mediach) zwinięty -->
+                                <Border Padding="24,18,16,20">
+                                    <Border.Style>
+                                        <Style TargetType="Border" BasedOn="{StaticResource TopBlock}">
+                                            <Setter Property="Grid.Column" Value="2" />
+                                            <Style.Triggers>
+                                                <!-- Rozszerzenie na całą szerokość (gra bez mediów): krótkie
+                                                     rozjaśnienie, żeby przełamanie tekstu nie było skokiem -->
+                                                <DataTrigger Binding="{Binding Tag, ElementName=DBottomState}" Value="DescOnly">
+                                                    <Setter Property="Grid.Column" Value="0" />
+                                                    <Setter Property="Grid.ColumnSpan" Value="3" />
+                                                    <DataTrigger.EnterActions>
+                                                        <BeginStoryboard>
+                                                            <Storyboard FillBehavior="Stop">
+                                                                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                                    <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0.2" />
+                                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.3" Value="1"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                                                </DoubleAnimationUsingKeyFrames>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </DataTrigger.EnterActions>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Tag, ElementName=DBottomState}" Value="MediaOnly">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding Tag, ElementName=DBottomState}" Value="Both" />
+                                                        <Condition Binding="{Binding Tag, ElementName=DescWideShown}" Value="1" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Grid.Column" Value="0" />
+                                                    <Setter Property="Grid.ColumnSpan" Value="3" />
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                            <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <!-- Nagłówek „Opis” -->
+                            <TextBlock Grid.Row="0" Margin="0" Text="{DynamicResource LOCGlassniteDescription}" Style="{StaticResource TkHeaderText}" />
+
+                            <!-- Opis: przewijany, cienki pasek (6, LineColor), dół zanika na ostatnich 15% -->
+                            <Grid Grid.Row="1" Margin="0,16,0,0">
+                                <Grid.OpacityMask>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#FF000000" Offset="0.85" />
+                                        <GradientStop Color="#00000000" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Grid.OpacityMask>
+                                <ScrollViewerEx x:Name="PART_ScrollHtmlDescription" CustomScrollAmount="42"
+                                                HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                                                FocusVisualStyle="{x:Null}">
+                                    <!-- A z pada (zdarzenie pada Playnite, nie Enter): licznik +1 przez Slider.IncreaseSmall na ukrytym suwaku -->
+                                    <ScrollViewerEx.InputBindings>
+                                        <pin:GameControllerInputBinding Button="{Binding Path=(pin:GameControllerGesture.ConfirmationBinding)}"
+                                                                        Command="{x:Static Slider.IncreaseSmall}" CommandTarget="{Binding ElementName=DescToggle}" />
+                                    </ScrollViewerEx.InputBindings>
+                                    <!-- A (Enter z klawiatury) / kliknięcie: licznik szerokiego opisu +1; zmiana fokusu (wejście / wyjście) go zeruje -->
+                                    <b:Interaction.Triggers>
+                                        <bi:KeyTrigger Key="Return" ActiveOnFocus="True">
+                                            <bc:ChangePropertyAction TargetName="DescToggle" PropertyName="Value" Value="1" Increment="True" />
+                                        </bi:KeyTrigger>
+                                        <b:EventTrigger EventName="PreviewMouseLeftButtonUp">
+                                            <bc:ChangePropertyAction TargetName="DescToggle" PropertyName="Value" Value="1" Increment="True" />
+                                        </b:EventTrigger>
+                                        <bc:PropertyChangedTrigger Binding="{Binding Tag, ElementName=DescFocusProbe}">
+                                            <bc:ChangePropertyAction TargetName="DescToggle" PropertyName="Value" Value="0" />
+                                        </bc:PropertyChangedTrigger>
+                                    </b:Interaction.Triggers>
+                                    <ScrollViewerEx.Resources>
+                                        <!-- Fokus dostaje wewnętrzny panel HTML (HtmlTextView ustawia mu Focusable w kodzie): bez kropkowanego
+                                             prostokąta WPF, fokus pokazuje ramka bloku opisu -->
+                                        <Style TargetType="{x:Type html:HtmlPanel}">
+                                            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                        </Style>
+                                    </ScrollViewerEx.Resources>
+                                    <ScrollViewerEx.Template>
+                                        <ControlTemplate TargetType="ScrollViewer">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="0,0,16,0"
+                                                                        CanContentScroll="{TemplateBinding CanContentScroll}" />
+                                                <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Width="6"
+                                                           Maximum="{TemplateBinding ScrollableHeight}"
+                                                           ViewportSize="{TemplateBinding ViewportHeight}"
+                                                           Value="{TemplateBinding VerticalOffset}"
+                                                           Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}">
+                                                    <ScrollBar.Template>
+                                                        <ControlTemplate TargetType="ScrollBar">
+                                                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                                                <Track.Thumb>
+                                                                    <Thumb>
+                                                                        <Thumb.Template>
+                                                                            <ControlTemplate TargetType="Thumb">
+                                                                                <!-- Suwak: LineColor, przy fokusie na opisie biały (FocusFill) -->
+                                                                                <Border CornerRadius="3">
+                                                                                    <Border.Style>
+                                                                                        <Style TargetType="Border">
+                                                                                            <Setter Property="Background" Value="{DynamicResource TkLineBrush}" />
+                                                                                            <Style.Triggers>
+                                                                                                <!-- Fokus logiczny okna (jak DescFocusProbe; ElementName nie sięga tu z szablonu) -->
+                                                                                                <DataTrigger Binding="{Binding (FocusManager.FocusedElement).Parent.Name, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue={x:Null}}" Value="PART_HtmlDescription">
+                                                                                                    <Setter Property="Background" Value="{DynamicResource TkFocusFillBrush}" />
+                                                                                                </DataTrigger>
+                                                                                                <DataTrigger Binding="{Binding (FocusManager.FocusedElement).Name, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue={x:Null}}" Value="PART_ScrollHtmlDescription">
+                                                                                                    <Setter Property="Background" Value="{DynamicResource TkFocusFillBrush}" />
+                                                                                                </DataTrigger>
+                                                                                            </Style.Triggers>
+                                                                                        </Style>
+                                                                                    </Border.Style>
+                                                                                </Border>
+                                                                            </ControlTemplate>
+                                                                        </Thumb.Template>
+                                                                    </Thumb>
+                                                                </Track.Thumb>
+                                                            </Track>
+                                                        </ControlTemplate>
+                                                    </ScrollBar.Template>
+                                                </ScrollBar>
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </ScrollViewerEx.Template>
+                                    <!-- Kolor tekstu z kryciem 90%, jak opis na ekranie głównym (decyzja Adriana 29.11.2026; odmiany Light
+                                         silnik HTML nie obsługuje, zob. Main.xaml) -->
+                                    <HtmlTextView x:Name="PART_HtmlDescription" MaxWidth="1100" HorizontalAlignment="Left" Opacity="0.9"
+                                                  Width="{Binding ViewportWidth, ElementName=PART_ScrollHtmlDescription, Mode=OneWay}"
+                                                  HtmlFontSize="{DynamicResource TkFont19}" HtmlFontFamily="{DynamicResource TkFontFamily}"
+                                                  HtmlForeground="{DynamicResource TkTextColor}"
+                                                  LinkForeground="{DynamicResource TkAccentColor}"
+                                                  FocusVisualStyle="{x:Null}" />
+                                </ScrollViewerEx>
+                                <TextBlock Text="{DynamicResource LOCGlassniteNoDescription}" VerticalAlignment="Top">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource TkCardTextMuted}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Description, Mode=OneWay}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Description, Mode=OneWay}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                            </Grid>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                        </Grid>
+
+                        <!-- ===================== POWIĘKSZONY ZRZUT EKRANU (na cały ekran) =====================
+                             A / kliknięcie na galerii zrzutów: zrzut na całym ekranie nad mocnym przyciemnieniem (TkZoomOverlayBrush), rozjaśnia się w 350 ms, a przy zamykaniu wygasa w 250 ms.
+                             Fokus zostaje w galerii, więc góra / dół dalej zmieniają zrzut; kolejne A, kliknięcie albo wyjście z galerii zamyka.
+                             Przycisk „Wstecz” w prawym dolnym rogu stale wygląda na zaznaczony (wskazówka: zamyka się tym samym A / Enter / kliknięciem).
+                             Pełny obraz (DisplayPath, ze Steam 1920×1080) wczytuje się tylko tutaj i tylko przy otwartym powiększeniu
+                             (Content ustawiany wyzwalaczem); do czasu wczytania widać miniaturę (DisplayThumbnail). -->
+                        <Grid x:Name="DShotZoom" Grid.RowSpan="3" Grid.ColumnSpan="7" Background="Transparent">
+                            <b:Interaction.Triggers>
+                                <b:EventTrigger EventName="PreviewMouseLeftButtonUp">
+                                    <bc:ChangePropertyAction TargetName="DShotsZoomToggle" PropertyName="Value" Value="1" Increment="True" />
+                                </b:EventTrigger>
+                            </b:Interaction.Triggers>
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Tag, ElementName=DShotsZoomProbe}" Value="1" />
+                                                <Condition Binding="{Binding Tag, ElementName=ShotsFocusProbe}" Value="True" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <MultiDataTrigger.EnterActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.35">
+                                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </MultiDataTrigger.EnterActions>
+                                            <!-- Zamykanie (04.12.2026): warstwa wygasa w 250 ms, zanim zniknie. Visibility trzymana na Visible tylko
+                                                 przez czas animacji (FillBehavior="Stop", potem wraca setter Collapsed); bez kliknięć w tym czasie. -->
+                                            <MultiDataTrigger.ExitActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard FillBehavior="Stop">
+                                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility" Duration="0:0:0.25">
+                                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                                        </ObjectAnimationUsingKeyFrames>
+                                                        <BooleanAnimationUsingKeyFrames Storyboard.TargetProperty="IsHitTestVisible" Duration="0:0:0.25">
+                                                            <DiscreteBooleanKeyFrame KeyTime="0:0:0" Value="False" />
+                                                        </BooleanAnimationUsingKeyFrames>
+                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25">
+                                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseIn" /></DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </MultiDataTrigger.ExitActions>
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                            <Rectangle Fill="{DynamicResource TkZoomOverlayBrush}" />
+                            <!-- Zrzut 16:9 wpasowany w ekran nad legendą (u dołu 110), promień 28, ramka LineColor -->
+                            <Viewbox Margin="140,64,140,110">
+                                <Grid Width="1920" Height="1080">
+                                    <Border CornerRadius="28" Background="{StaticResource TkBlack30Brush}" />
+                                    <ContentControl Focusable="False" IsTabStop="False">
+                                        <ContentControl.Style>
+                                            <Style TargetType="ContentControl">
+                                                <Setter Property="Content" Value="{x:Null}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Visibility, ElementName=DShotZoom}" Value="Visible">
+                                                        <Setter Property="Content" Value="{Binding SelectedItem, ElementName=DShotsList}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ContentControl.Style>
+                                        <ContentControl.ContentTemplate>
+                                            <DataTemplate>
+                                                <Grid>
+                                                    <Border CornerRadius="28">
+                                                        <Border.Background>
+                                                            <ImageBrush ImageSource="{Binding DisplayThumbnail}" Stretch="UniformToFill" />
+                                                        </Border.Background>
+                                                    </Border>
+                                                    <Border CornerRadius="28">
+                                                        <Border.Background>
+                                                            <ImageBrush ImageSource="{Binding DisplayPath}" Stretch="UniformToFill" />
+                                                        </Border.Background>
+                                                    </Border>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ContentControl.ContentTemplate>
+                                    </ContentControl>
+                                    <Border CornerRadius="28" BorderThickness="3" BorderBrush="{DynamicResource TkLineBrush}" />
+                                </Grid>
+                            </Viewbox>
+                            <!-- Pozycja „3 / 12” w prawym górnym rogu i kropki pionowo z prawej (jak w galerii) -->
+                            <TextBlock HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,22,48,0"
+                                       Style="{StaticResource TkCardTextMuted}" FontSize="{DynamicResource TkFont20}">
+                                <TextBlock.Text>
+                                    <MultiBinding StringFormat="{}{0} / {1}" FallbackValue="">
+                                        <Binding Path="SelectedIndex" ElementName="DShotsList" Converter="{StaticResource MathConverter}" ConverterParameter="x + 1" FallbackValue="{StaticResource TkOneDouble}" />
+                                        <Binding Path="Items.Count" ElementName="DShotsList" FallbackValue="0" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                            <ListBox Style="{StaticResource TkScreenshotsDots}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,80,48,80"
+                                     ItemsSource="{Binding ItemsSource, ElementName=DShotsList}"
+                                     SelectedIndex="{Binding SelectedIndex, ElementName=DShotsList, Mode=OneWay}" />
+                            <!-- „Wstecz” w prawym dolnym rogu (decyzja Adriana 03.12.2026): sama wskazówka, bez własnego fokusu, stale w wyglądzie
+                                 zaznaczonego przycisku (TkPillButton z fokusem), żeby było jasne, że zamyka go główny przycisk (A / Enter / kliknięcie).
+                                 Kliknięcie łapie warstwa DShotZoom (każde kliknięcie zamyka). Wysokość jak legenda, środek na jej wysokości. -->
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,48,26" Height="64" MinWidth="64" Padding="30,0,30,0"
+                                    CornerRadius="{DynamicResource TkButtonRadius}" Focusable="False" IsHitTestVisible="False"
+                                    Background="{DynamicResource TkFocusFillBrush}" BorderBrush="{DynamicResource TkFocusFillBrush}" BorderThickness="2"
+                                    Effect="{DynamicResource TkFocusGlowEffect}">
+                                <TextBlock Text="{DynamicResource LOCGlassniteLegendBack}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource TkFocusTextBrush}" FontFamily="{DynamicResource TkFontFamily}" FontSize="{DynamicResource TkFont22}" />
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

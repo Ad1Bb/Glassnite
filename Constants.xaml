@@ -1,0 +1,2434 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:pcon="clr-namespace:Playnite.Converters;assembly=Playnite"
+                    mc:Ignorable="d">
+
+    <!--
+        Glassnite · stałe motywu
+        Wszystkie wymiary w jednostkach widoku 1920×1080 (wysokość zawsze 1080).
+        Zasady:
+         - kolory tylko z ról palety (blok PALETA niżej) albo z biało-czarnych pędzli o stałym kryciu;
+         - wspólne zasoby żyją tutaj, bo Playnite próbnie wczytuje każdy plik osobno
+           (StaticResource do własnego klucza poza tym plikiem przełączyłby motyw na Default);
+         - w widokach kolory palety zawsze przez DynamicResource (zmiana palety na żywo).
+    -->
+
+    <!-- PALETA:START -->
+    <!-- Paleta: Naturalne szkło (wygenerowane przez narzedzia\palettes.ps1, nie edytować ręcznie) -->
+    <Color x:Key="TkBackgroundColor">#FF141414</Color>
+    <Color x:Key="TkTextColor">#FFFFFFFF</Color>
+    <Color x:Key="TkTextMutedColor">#FFD6D6D6</Color>
+    <Color x:Key="TkAccentColor">#FFFFFFFF</Color>
+    <Color x:Key="TkOnAccentColor">#FF111111</Color>
+    <Color x:Key="TkFocusFillColor">#FFFFFFFF</Color>
+    <Color x:Key="TkFocusTextColor">#FF121212</Color>
+    <Color x:Key="TkFocusGlowColor">#73FFFFFF</Color>
+    <Color x:Key="TkGlassTintColor">#1A000000</Color>
+    <Color x:Key="TkGlassStrongColor">#80000000</Color>
+    <Color x:Key="TkLineColor">#3DFFFFFF</Color>
+    <Color x:Key="TkLegendGlassColor">#29000000</Color>
+    <Color x:Key="TkOverlayColor">#8C000000</Color>
+    <Color x:Key="TkErrorColor">#FFFF6B6B</Color>
+    <Color x:Key="TkFallbackAColor">#FF2A2A2A</Color>
+    <Color x:Key="TkFallbackBColor">#FF5A5A5A</Color>
+    <SolidColorBrush x:Key="TkBackgroundBrush" Color="#FF141414" />
+    <SolidColorBrush x:Key="TkTextBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="TkTextMutedBrush" Color="#FFD6D6D6" />
+    <SolidColorBrush x:Key="TkAccentBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="TkOnAccentBrush" Color="#FF111111" />
+    <SolidColorBrush x:Key="TkFocusFillBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="TkFocusTextBrush" Color="#FF121212" />
+    <SolidColorBrush x:Key="TkFocusGlowBrush" Color="#73FFFFFF" />
+    <SolidColorBrush x:Key="TkGlassTintBrush" Color="#1A000000" />
+    <SolidColorBrush x:Key="TkGlassStrongBrush" Color="#80000000" />
+    <SolidColorBrush x:Key="TkLineBrush" Color="#3DFFFFFF" />
+    <SolidColorBrush x:Key="TkLegendGlassBrush" Color="#29000000" />
+    <SolidColorBrush x:Key="TkOverlayBrush" Color="#8C000000" />
+    <!-- Przyciemnienie wokół powiększonego zrzutu ekranu (mocniejsze niż TkOverlay, decyzja Adriana 03.12.2026) -->
+    <SolidColorBrush x:Key="TkZoomOverlayBrush" Color="#99000000" />
+    <SolidColorBrush x:Key="TkErrorBrush" Color="#FFFF6B6B" />
+    <SolidColorBrush x:Key="TkFallbackABrush" Color="#FF2A2A2A" />
+    <SolidColorBrush x:Key="TkFallbackBBrush" Color="#FF5A5A5A" />
+    
+    <!-- Szkło kart: gradient pionowy na wysokości kart (y 40-970 w układzie 1080) -->
+    <LinearGradientBrush x:Key="TkGlassGradientBrush" MappingMode="Absolute" StartPoint="0,40" EndPoint="0,970">
+        <GradientStop Color="#1A000000" Offset="0" />
+        <GradientStop Color="#80000000" Offset="1" />
+    </LinearGradientBrush>
+    <!-- Okna (menu, komunikaty, ustawienia): jednolity kolor tła 81% (tło pod oknem prześwituje). Bez rozmycia.
+         Bez gradientu (04.12.2026): WPF nie stosuje ditheringu, więc każdy gradient na wysokości okna daje poziome pasy
+         (przy 32 odcieniach węższe, ale nadal widoczne; sprawdzone przez Adriana). -->
+    <SolidColorBrush x:Key="TkWindowBrush" Color="#CE191919" />
+    <!-- Tło zastępcze: gradient radialny z prawego dołu -->
+    <RadialGradientBrush x:Key="TkFallbackRadialBrush" GradientOrigin="1,1" Center="1,1" RadiusX="1.25" RadiusY="1.25">
+        <GradientStop Color="#FF5A5A5A" Offset="0" />
+        <GradientStop Color="#FF2A2A2A" Offset="0.5" />
+        <GradientStop Color="#FF141414" Offset="1" />
+    </RadialGradientBrush>
+    <!-- Poświata fokusu (cień bez przesunięcia) -->
+    <DropShadowEffect x:Key="TkFocusGlowEffect" ShadowDepth="0" BlurRadius="30" Color="#FFFFFFFF" Opacity="0.451" />
+    <!-- Cień pod tekstem w kartach (szkło jasne lub przydymione) -->
+    <DropShadowEffect x:Key="TkCardTextEffect" ShadowDepth="1" Direction="270" BlurRadius="6" Color="#FF000000" Opacity="0.5" />
+    <sys:Boolean x:Key="TkTextShadowEnabled">True</sys:Boolean>
+    
+    <!-- Klucze motywu Default przemapowane na role (okna i kontrolki, których motyw nie przerabia) -->
+    <Color x:Key="TextColor">#FFFFFFFF</Color>
+    <Color x:Key="TextColorDark">#FFD6D6D6</Color>
+    <Color x:Key="GlyphColor">#FFFFFFFF</Color>
+    <Color x:Key="GlyphLightColor">#FFFFFFFF</Color>
+    <Color x:Key="SelectionLightColor">#FFD6D6D6</Color>
+    <Color x:Key="OverlayColor">#8C000000</Color>
+    <Color x:Key="ControlBackgroundColor">#FF141414</Color>
+    <Color x:Key="ControlBackgroundColorDark">#FF141414</Color>
+    <SolidColorBrush x:Key="TextBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="TextBrushDark" Color="#FFD6D6D6" />
+    <SolidColorBrush x:Key="GlyphBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="GlyphLightBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#FF141414" />
+    <SolidColorBrush x:Key="ControlBackgroundDarkBrush" Color="#FF141414" />
+    <SolidColorBrush x:Key="SelectionLightBrush" Color="#FFD6D6D6" />
+    <SolidColorBrush x:Key="OverlayBrush" Color="#8C000000" />
+    <SolidColorBrush x:Key="CheckBoxCheckMarkBkBrush" Color="#FF111111" />
+    <SolidColorBrush x:Key="MainBackgourndBrush" Color="#FF141414" />
+    <SolidColorBrush x:Key="TopBarBackgroundBrush" Color="#80000000" />
+    <SolidColorBrush x:Key="BottomBarBackgroundBrush" Color="#80000000" />
+    <SolidColorBrush x:Key="OverlayMenuBackgroundBrush" Color="#FF141414" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="GameDetailsBackgroundBrush" Color="#80000000" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFFF6B6B" />
+    <!-- PALETA:END -->
+
+    <!-- Liczby dla wiązań z MathConverter: wartość zastępcza musi być liczbą (tekst "0" wysypuje konwerter) -->
+    <sys:Double x:Key="TkZeroDouble">0</sys:Double>
+    <sys:Double x:Key="TkOneDouble">1</sys:Double>
+
+    <!-- ===== Biel i czerń o stałym kryciu (dopuszczone przez specyfikację) ===== -->
+    <SolidColorBrush x:Key="TkWhite07Brush" Color="#12FFFFFF" />
+    <SolidColorBrush x:Key="TkSpinnerTrackBrush" Color="#24FFFFFF" />
+    <SolidColorBrush x:Key="TkWhite10Brush" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="TkWhite12Brush" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="TkWhite14Brush" Color="#24FFFFFF" />
+    <SolidColorBrush x:Key="TkWhite18Brush" Color="#2EFFFFFF" />
+    <SolidColorBrush x:Key="TkWhite22Brush" Color="#38FFFFFF" />
+    <SolidColorBrush x:Key="TkWhite28Brush" Color="#47FFFFFF" />
+    <SolidColorBrush x:Key="TkWhite34Brush" Color="#57FFFFFF" />
+    <SolidColorBrush x:Key="TkBlack18Brush" Color="#2E000000" />
+
+    <!-- ===== Warianty listy gier (opcja „Wygląd listy gier”, 04.12.2026; kolory ze specyfikacji Adriana) =====
+         Kolory (Color) są celami animacji w szablonach wierszy, pędzle do zwykłych ustawień. -->
+    <Color x:Key="TkListStatusColor">#FFD2D2D2</Color>
+    <SolidColorBrush x:Key="TkWhite15Brush" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="TkWhite50Brush" Color="#80FFFFFF" />
+    <SolidColorBrush x:Key="TkListStatusBrush" Color="#FFD2D2D2" />
+    <!-- Linia statusu w wariantach listy (szara, 19): wyraźniejszy cień niż TkCardTextEffect, bo na jasnym szkle ginęła (prośba Adriana 04.12.2026) -->
+    <DropShadowEffect x:Key="TkListStatusTextEffect" ShadowDepth="1" Direction="270" BlurRadius="4" Color="#FF000000" Opacity="0.85" />
+    <!-- Wariant listy: Default (TkGameRowTemplate), Zoom (powiększony wiersz), Pills (pigułki).
+         Podmieniają go Options\List*.xaml. -->
+    <sys:String x:Key="TkListVariant">Default</sys:String>
+    <!-- Wysokość zaznaczonego i zwykłego wiersza wariantu razem z odstępem (Options\List*.xaml). Lista (Main.xaml, ListScroll)
+         nie daje się przewinąć dalej niż do miejsca, w którym zaznaczona ostatnia gra stoi na dole: przy szybkim ruchu w dół
+         WPF przewijał o jeden wiersz za daleko (poprzedni wiersz był jeszcze duży) i pod ostatnią grą zostawała dziura.
+         0 = bez ograniczenia (lista standardowa). -->
+    <sys:Double x:Key="TkListEndBig">0</sys:Double>
+    <sys:Double x:Key="TkListEndSmall">1</sys:Double>
+    <!-- Warianty kart (Banner / Score, 05.12.2026; Glass usunięty): trzy karty, aktywna zawsze w środku (Main.xaml, ListScroll).
+         TkListEndBig < 0 włącza ten tryb: −156 = krok listy (karta 140 + odstęp 16); lista przewija się o całe wiersze na (numer − 1), na końcach bez pustego miejsca,
+         płynny przejazd 200 ms to przesunięcie panelu listy (Views\Main.xaml, ListPanel). Wysokość listy 706 (3 karty), bez zanikania u dołu.
+         Wartości domyślne niżej = lista standardowa (przewijanie co wiersz, bez ograniczenia wysokości, zanikanie 64). -->
+    <sys:Double x:Key="TkListMaxHeight">Infinity</sys:Double>
+    <sys:Double x:Key="TkListFade">64</sys:Double>
+    <!-- Licznik płynnego przejazdu listy kart (Main.xaml, ListSlide): krycie 1 → 0 w 200 ms przy każdej zmianie numeru,
+         ta sama krzywa co wzrost karty, więc przesunięcie i zmiana wysokości idą razem -->
+    <Style x:Key="TkListSlide" TargetType="FrameworkElement">
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Setter Property="Opacity" Value="0" />
+        <Style.Triggers>
+            <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0" Duration="0:0:0.2">
+                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Kolory kart (specyfikacja Adriana 05.12.2026) -->
+    <SolidColorBrush x:Key="TkWhite17Brush" Color="#2BFFFFFF" />
+    <SolidColorBrush x:Key="TkWhite55Brush" Color="#8CFFFFFF" />
+    <SolidColorBrush x:Key="TkWhiteBrush" Color="#FFFFFFFF" />
+    <!-- Blask kart (Karty z tłem i Karty ze szczegółami, 05.12.2026): stałe odbicie ukośne (dwa pasy), bez animacji.
+         TkListShineVisibility = Visible w Options\ListScore.xaml. -->
+    <Visibility x:Key="TkListShineVisibility">Collapsed</Visibility>
+    <LinearGradientBrush x:Key="TkCardSheenBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#00FFFFFF" Offset="0.08" />
+        <GradientStop Color="#40FFFFFF" Offset="0.26" />
+        <GradientStop Color="#0AFFFFFF" Offset="0.4" />
+        <GradientStop Color="#00FFFFFF" Offset="0.58" />
+        <GradientStop Color="#29FFFFFF" Offset="0.68" />
+        <GradientStop Color="#00FFFFFF" Offset="0.76" />
+    </LinearGradientBrush>
+    <!-- Karty z tłem: tylko prawy pas odbicia (lewy szarzał ciemną stronę karty) -->
+    <LinearGradientBrush x:Key="TkCardSheenRightBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#00FFFFFF" Offset="0.58" />
+        <GradientStop Color="#29FFFFFF" Offset="0.68" />
+        <GradientStop Color="#00FFFFFF" Offset="0.76" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="TkCardMetaBrush" Color="#FFD2D2D2" />
+    <SolidColorBrush x:Key="TkCardCyanBrush" Color="#FFFFFFFF" />
+    <DropShadowEffect x:Key="TkCardScoreGlowEffect" ShadowDepth="0" BlurRadius="26" Color="#FFFFFFFF" Opacity="0.5" />
+    <SolidColorBrush x:Key="TkBannerTileBrush" Color="#D9141414" />
+    <SolidColorBrush x:Key="TkBannerChipBrush" Color="#BF141414" />
+    <LinearGradientBrush x:Key="TkBannerFallbackBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF4A4A4A" Offset="0" />
+        <GradientStop Color="#FF1E1E1E" Offset="1" />
+    </LinearGradientBrush>
+    <!-- Wariant „Baner z tłem gry” (BannerBg, 05.12.2026) -->
+    <SolidColorBrush x:Key="TkWhite85Brush" Color="#D9FFFFFF" />
+    <LinearGradientBrush x:Key="TkBannerBgFallbackBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF3A3A3A" Offset="0" />
+        <GradientStop Color="#FF1A1A1A" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="TkBlack10Brush" Color="#1A000000" />
+    <!-- Na obrazie banerów (cały obraz widoczny): prawie czerń po lewej (95 %, 80 % w 35 %), w prawo do 10 % -->
+    <LinearGradientBrush x:Key="TkBannerBlackBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#F2000000" Offset="0" />
+        <GradientStop Color="#CC000000" Offset="0.35" />
+        <GradientStop Color="#1A000000" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="TkBlack48Brush" Color="#7A000000" />
+    <SolidColorBrush x:Key="TkBlack30Brush" Color="#4D000000" />
+    <SolidColorBrush x:Key="TkBlack55Brush" Color="#8C000000" />
+
+    <!-- Obrazy z pliku (logo EML): wczytany obraz zostaje w pamięci podręcznej Playnite,
+         więc przy powrocie do gry nie jest dekodowany od nowa w czasie animacji -->
+    <pcon:ImageStringToImageConverter x:Key="TkCachedImageConverter" Cached="True" />
+
+    <!-- ===== Cienie (zawsze czarne) ===== -->
+    <!-- Cień kart: krótki, zwarty i ciemny (decyzja Adriana 28.11.2026; wcześniej przesunięcie 30, rozmycie 60, krycie 0,45) -->
+    <DropShadowEffect x:Key="TkCardShadowEffect" ShadowDepth="12" Direction="270" BlurRadius="30" Color="#FF000000" Opacity="0.8" RenderingBias="Performance" />
+    <!-- Cień okien Playnite (menu, komunikaty, ustawienia): taki sam jak kart. Lekki tryb (Options\EffectsLight.xaml) go wyłącza. -->
+    <DropShadowEffect x:Key="TkWindowShadowEffect" ShadowDepth="12" Direction="270" BlurRadius="30" Color="#FF000000" Opacity="0.8" RenderingBias="Performance" />
+    <!-- Cień okładki (ekran główny i szczegóły): jak cień kart, krótki, ostry i ciemny (decyzja Adriana 29.11.2026;
+         wcześniej przesunięcie 24, rozmycie 50, krycie 0,5). Okładka ma BitmapCache, więc cień liczy się raz na grę. -->
+    <DropShadowEffect x:Key="TkCoverShadowEffect" ShadowDepth="12" Direction="270" BlurRadius="30" Color="#FF000000" Opacity="0.8" />
+    <!-- Ekran uruchomionej gry: mocny cień dookoła okładki (bez przesunięcia) -->
+    <DropShadowEffect x:Key="TkStatusCoverShadowEffect" ShadowDepth="0" BlurRadius="90" Color="#FF000000" Opacity="0.95" RenderingBias="Quality" />
+    <RadialGradientBrush x:Key="TkStatusCoverHaloBrush" RadiusX="0.5" RadiusY="0.5">
+        <GradientStop Color="#F2000000" Offset="0" />
+        <GradientStop Color="#D9000000" Offset="0.55" />
+        <GradientStop Color="#66000000" Offset="0.8" />
+        <GradientStop Color="#00000000" Offset="1" />
+    </RadialGradientBrush>
+    <DropShadowEffect x:Key="TkRowFocusShadowEffect" ShadowDepth="10" Direction="270" BlurRadius="30" Color="#FF000000" Opacity="0.35" />
+    <DropShadowEffect x:Key="TkLogoShadowEffect" ShadowDepth="6" Direction="270" BlurRadius="16" Color="#FF000000" Opacity="0.45" />
+    <DropShadowEffect x:Key="TkStatusTextShadowEffect" ShadowDepth="0" BlurRadius="12" Color="#FF000000" Opacity="0.65" />
+    <DropShadowEffect x:Key="TkLegendTextShadowEffect" ShadowDepth="1" Direction="270" BlurRadius="4" Color="#FF000000" Opacity="0.5" />
+
+    <!-- ===== Siatka ===== -->
+
+    <!-- ===== Opcje (wartości domyślne; nadpisuje je Theme Options) ===== -->
+    <!-- Efekty: Pełne / Lekki tryb -->
+    <Visibility x:Key="TkGlassLayersVisibility">Visible</Visibility>
+    <Visibility x:Key="TkLightModeVisibility">Collapsed</Visibility>
+    <!-- Pasek HLTB na ekranie głównym: Fabuła / Fabuła + dodatki / 100% / Ukryty -->
+    <Visibility x:Key="TkHltbMainVisibility">Visible</Visibility>
+    <Visibility x:Key="TkHltbExtraVisibility">Collapsed</Visibility>
+    <Visibility x:Key="TkHltbCompleteVisibility">Collapsed</Visibility>
+    <!-- Logo gry i blok HLTB w szczegółach -->
+    <!-- Szyna gier w szczegółach (preset „Szyna gier”; Options\RailHidden.xaml ustawia 0 / Collapsed):
+         szerokość lewej tafli w szczegółach i odstęp za nią. Bez szyny środkowa tafla zaczyna się przy lewej krawędzi,
+         a prawa (z opisem) zajmuje zwolnione miejsce. Double dla przejścia w Views\Main.xaml, GridLength dla kolumn
+         Views\GameDetails.xaml. -->
+    <sys:Double x:Key="TkRailWidth">140</sys:Double>
+    <!-- Ikony osiągnięć i zrzuty ekranu w szczegółach półprzezroczyste, żeby szkło prześwitywało (decyzja Adriana 03.12.2026).
+         Samo krycie, bez rozmycia: obraz zmienia się tylko przy zmianie gry / zrzutu. Zablokowane osiągnięcia ciemniej. -->
+    <sys:Double x:Key="TkMediaOpacity">0.5</sys:Double>
+    <sys:Double x:Key="TkMediaLockedOpacity">0.2</sys:Double>
+    <sys:Double x:Key="TkRailGap">32</sys:Double>
+    <GridLength x:Key="TkRailColumn">140</GridLength>
+    <GridLength x:Key="TkRailGapColumn">32</GridLength>
+    <Visibility x:Key="TkRailVisibility">Visible</Visibility>
+    <!-- Prawa tafla ekranu głównego: zawsze dwie osobne tafle jedna nad drugą (górna 440: zegar, logo, linia info;
+         odstęp 32; dolna 458: opis, przyciski), jak w szczegółach (decyzja Adriana 03.12.2026; wcześniej preset
+         „Prawy panel: jeden / dwa bloki”). Wysokości tafli na ekranie głównym (przejście do szczegółów liczy z nich
+         w Views\Main.xaml). Układ bloków w szczegółach nie ma już presetów: zależy od danych gry i dodatków. -->
+    <sys:String x:Key="TkMainRightLayout">Split</sys:String>
+    <sys:Double x:Key="TkMainRightTopH">440</sys:Double>
+    <sys:Double x:Key="TkMainRightBottomH">458</sys:Double>
+    <sys:Double x:Key="TkMainRightTopOpacity">1</sys:Double>
+    <!-- Rozmycie tła w kartach (Double, bo BlurEffect.Radius jest typu double). Wartość domyślna; inne daje grupa
+         presetów Theme Options „Rozmycie za kartami” (Options\Blur*.xaml). Krycie tintu kart jest stałe, 100% (od 04.12.2026). -->
+    <sys:Double x:Key="TkGlassBlur">40</sys:Double>
+    <!-- Przenikanie tła gry przy zmianie gry (ostre tło i rozmyte w kartach): True = przenikanie 0,5 s (czas na sztywno
+         w Playnite), False = tło podmienia się od razu. Próba z False (26.11.2026) cofnięta na prośbę Adriana. -->
+    <sys:Boolean x:Key="TkBackgroundFadeEnabled">True</sys:Boolean>
+
+    <!-- ===== Typografia (Segoe UI, rozmiary stałe, niezależne od suwaka w Playnite) ===== -->
+    <!-- Wielkości tekstu: opcja „Wielkość tekstu → Duża” podmienia je na ok. 115% (Options\TextLarge.xaml) -->
+    <sys:Double x:Key="TkFont12">12</sys:Double>
+    <sys:Double x:Key="TkFont14">14</sys:Double>
+    <sys:Double x:Key="TkFont15">15</sys:Double>
+    <sys:Double x:Key="TkFont16">16</sys:Double>
+    <sys:Double x:Key="TkFont17">17</sys:Double>
+    <sys:Double x:Key="TkFont18">18</sys:Double>
+    <sys:Double x:Key="TkFont19">19</sys:Double>
+    <sys:Double x:Key="TkFont20">20</sys:Double>
+    <sys:Double x:Key="TkFont21">21</sys:Double>
+    <sys:Double x:Key="TkFont22">22</sys:Double>
+    <sys:Double x:Key="TkFont24">24</sys:Double>
+    <sys:Double x:Key="TkFont26">26</sys:Double>
+    <sys:Double x:Key="TkFont28">28</sys:Double>
+    <sys:Double x:Key="TkFont30">30</sys:Double>
+    <sys:Double x:Key="TkFont32">32</sys:Double>
+    <sys:Double x:Key="TkFont34">34</sys:Double>
+    <sys:Double x:Key="TkFont36">36</sys:Double>
+    <sys:Double x:Key="TkFont44">44</sys:Double>
+    <FontFamily x:Key="TkFontFamily">Segoe UI</FontFamily>
+
+    <!-- Podstawa tekstu w kartach motywu (bez wyzwalaczy, tania w liście gier) -->
+    <Style x:Key="TkTextBase" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource TkFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TkFont22}" />
+        <Setter Property="Foreground" Value="{DynamicResource TkTextBrush}" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+    </Style>
+    <!-- Styl tekstu Playnite (okna z układem w kodzie używają go wprost, także w treści przycisków)
+         i niejawny styl TextBlock. Tekst w przycisku z fokusem dostaje kolor FocusText, bo przycisk
+         z fokusem ma jasne wypełnienie FocusFill. Wiązanie jest logiczne (IsFocused), nie kolorystyczne. -->
+    <Style x:Key="TextBlockBaseStyle" TargetType="TextBlock" BasedOn="{StaticResource TkTextBase}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsFocused, RelativeSource={RelativeSource AncestorType=ButtonBase}}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource TkFocusTextBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}" />
+
+    <!-- Tekst w kartach: w palecie Naturalny dostaje cień (TkCardTextEffect) -->
+    <Style x:Key="TkCardText" TargetType="TextBlock" BasedOn="{StaticResource TkTextBase}">
+        <Setter Property="FontSize" Value="{DynamicResource TkFont21}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="Effect" Value="{DynamicResource TkCardTextEffect}" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+    </Style>
+    <Style x:Key="TkCardTextMuted" TargetType="TextBlock" BasedOn="{StaticResource TkCardText}">
+        <Setter Property="Foreground" Value="{DynamicResource TkTextMutedBrush}" />
+    </Style>
+    <Style x:Key="TkHeaderText" TargetType="TextBlock" BasedOn="{StaticResource TkCardText}">
+        <Setter Property="FontSize" Value="{DynamicResource TkFont24}" />
+        <Setter Property="FontWeight" Value="Light" />
+    </Style>
+    <Style x:Key="TkLabelText" TargetType="TextBlock" BasedOn="{StaticResource TkCardTextMuted}">
+        <Setter Property="FontSize" Value="{DynamicResource TkFont16}" />
+    </Style>
+
+    <!-- ===== Ikony liniowe (siatka 24×24, rysowane obrysem 2,2) ===== -->
+    <Geometry x:Key="TkGeoSearch">M17,10.5 A6.5,6.5 0 1 1 4,10.5 A6.5,6.5 0 1 1 17,10.5 Z M15.4,15.4 L20.5,20.5</Geometry>
+    <Geometry x:Key="TkGeoFilter">M3.5,4.5 H20.5 L14,12.4 V18.5 L10,20.5 V12.4 Z</Geometry>
+    <!-- Ikony wypełniane -->
+    <Geometry x:Key="TkGeoStar">M12,2.8 L14.7,8.6 L21,9.3 L16.3,13.6 L17.6,19.9 L12,16.7 L6.4,19.9 L7.7,13.6 L3,9.3 L9.3,8.6 Z</Geometry>
+
+    <!-- Ikona liniowa: kolor z dziedziczonego TextElement.Foreground -->
+    <Style x:Key="TkLineIcon" TargetType="Path">
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Stretch" Value="None" />
+        <Setter Property="StrokeThickness" Value="2.2" />
+        <Setter Property="StrokeStartLineCap" Value="Round" />
+        <Setter Property="StrokeEndLineCap" Value="Round" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+        <Setter Property="Stroke" Value="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
+        <Setter Property="SnapsToDevicePixels" Value="False" />
+    </Style>
+
+    <!-- ===== Tło zastępcze: gradient radialny + kropki (biel 7%, średnica 3, co 26) ===== -->
+    <DrawingBrush x:Key="TkFallbackDotsBrush" TileMode="Tile" Viewport="0,0,26,26" ViewportUnits="Absolute"
+                  Viewbox="0,0,26,26" ViewboxUnits="Absolute" Stretch="None">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#00000000">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,26,26" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#12FFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="13,13" RadiusX="1.5" RadiusY="1.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+
+    <Style x:Key="TkFallbackSurface" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <Rectangle Fill="{DynamicResource TkFallbackRadialBrush}" />
+                        <Rectangle Fill="{StaticResource TkFallbackDotsBrush}" />
+                        <ContentPresenter />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Promień przycisków = połowa wysokości (zaokrąglony prostokąt jak tagi). Duża wartość (999) dawała w WPF elipsę.
+         Każdy styl przycisku o innej wysokości ustawia własny promień w Style.Resources. -->
+    <CornerRadius x:Key="TkButtonRadius">32</CornerRadius>
+
+    <!-- ===== Przyciski: szklana pigułka (flat) =====
+         Kształt: CornerRadius 999 (WPF przycina promień do połowy boku, więc wychodzi pigułka lub okrąg).
+         Treść przycisku (ikona + tekst) buduje widok; ikony biorą kolor z TextElement.Foreground,
+         więc przełączają się razem z tekstem przy fokusie.
+         Fokus: wypełnienie FocusFill, tekst FocusText, skala 1,05, poświata FocusGlow, 120 ms ease-out. -->
+    <ControlTemplate x:Key="TkPillButtonTemplate" TargetType="Button">
+        <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5" SnapsToDevicePixels="False">
+            <Grid.RenderTransform>
+                <!-- Wiązanie na transformacji: WPF jej nie zamrozi, więc animacja nie wywróci Playnite -->
+                <ScaleTransform ScaleX="1" ScaleY="1" CenterX="{Binding Source={StaticResource TkZeroDouble}}" />
+            </Grid.RenderTransform>
+            <Border x:Name="Normal" CornerRadius="{DynamicResource TkButtonRadius}"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="2" />
+            <!-- Najechanie myszką: jaśniejsze tło i obwódka, płynnie (150 ms) -->
+            <Border x:Name="Hover" CornerRadius="{DynamicResource TkButtonRadius}" Opacity="0"
+                    Background="{StaticResource TkWhite10Brush}"
+                    BorderBrush="{StaticResource TkWhite34Brush}" BorderThickness="2" />
+            <Border x:Name="Focus" CornerRadius="{DynamicResource TkButtonRadius}" Opacity="0"
+                    Background="{DynamicResource TkFocusFillBrush}"
+                    BorderBrush="{DynamicResource TkFocusFillBrush}" BorderThickness="2"
+                    Effect="{DynamicResource TkFocusGlowEffect}">
+                <Border.CacheMode><BitmapCache EnableClearType="False" SnapsToDevicePixels="False" /></Border.CacheMode>
+            </Border>
+            <ContentPresenter x:Name="Presenter" Margin="{TemplateBinding Padding}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="Center" RecognizesAccessKey="False"
+                              TextElement.Foreground="{TemplateBinding Foreground}" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsFocused" Value="True">
+                <!-- Fokus od razu (bez narastania podświetlenia, które dawało wrażenie opóźnienia); tylko krótkie powiększenie 80 ms -->
+                <Setter Property="Foreground" Value="{DynamicResource TkFocusTextBrush}" />
+                <Setter TargetName="Root" Property="Panel.ZIndex" Value="10" />
+                <Setter TargetName="Focus" Property="Opacity" Value="1" />
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.05" Duration="0:0:0.08" />
+                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.05" Duration="0:0:0.08" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.08" />
+                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.08" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <!-- Najechanie myszką: podświetlenie pojawia się i znika płynnie (150 ms) -->
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Root" Property="Opacity" Value="0.4" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="TkPillButton" TargetType="ButtonEx">
+        <Setter Property="Template" Value="{StaticResource TkPillButtonTemplate}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Height" Value="64" />
+        <Setter Property="MinWidth" Value="64" />
+        <Setter Property="Padding" Value="30,0,30,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <!-- Wygląd jak tagi (decyzja Adriana 23.11.2026): tło biel 12%, ramka biel 18%, zwykła grubość tekstu -->
+        <Setter Property="Background" Value="{StaticResource TkWhite12Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource TkWhite18Brush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TkTextBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource TkFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TkFont22}" />
+        <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <!-- Główny przycisk wygląda tak samo jak pozostałe (jak tagi) -->
+    <Style x:Key="TkPillButtonPrimary" TargetType="ButtonEx" BasedOn="{StaticResource TkPillButton}" />
+    <Style x:Key="TkRoundButton" TargetType="ButtonEx" BasedOn="{StaticResource TkPillButton}">
+        <Setter Property="Width" Value="64" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <!-- Ikona w rzędzie lewej karty: okrąg 52, szkło (biel 10% na czerń 18%), ramka biel 22% -->
+    <Style x:Key="TkIconButton" TargetType="ButtonEx" BasedOn="{StaticResource TkPillButton}">
+        <Style.Resources>
+            <CornerRadius x:Key="TkButtonRadius">26</CornerRadius>
+        </Style.Resources>
+        <Setter Property="Width" Value="52" />
+        <Setter Property="Height" Value="52" />
+        <Setter Property="MinWidth" Value="52" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="#43616161" />
+        <Setter Property="BorderBrush" Value="{StaticResource TkWhite22Brush}" />
+    </Style>
+    <!-- Pozycja listy w oknach (menu, ustawienia): pigułka min. 56, wyrównanie do lewej -->
+
+    <!-- ===== Okna Playnite (menu, komunikaty, ustawienia, klawiatura, wybór) =====
+         Wygląd jak karty: bez rozmycia i bez poświaty fokusu; cień tylko na kontenerze okna
+         (przycisków w oknach bywa kilkadziesiąt, np. klawiatura). Fokus: wypełnienie FocusFill,
+         tekst FocusText, skala 1,05, 120 ms (decyzja Adriana 24.11.2026; przy 1,1 powiększona pozycja nachodziła na sąsiednie i nawigacja padem je przeskakiwała). Cień okien: TkWindowShadowEffect. -->
+    <ControlTemplate x:Key="TkWindowButtonTemplate" TargetType="Button">
+        <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5" SnapsToDevicePixels="False">
+            <Grid.RenderTransform>
+                <ScaleTransform ScaleX="1" ScaleY="1" CenterX="{Binding Source={StaticResource TkZeroDouble}}" />
+            </Grid.RenderTransform>
+            <Border x:Name="Normal" CornerRadius="{DynamicResource TkButtonRadius}"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" />
+            <Border x:Name="Hover" CornerRadius="{DynamicResource TkButtonRadius}" Opacity="0"
+                    Background="{StaticResource TkWhite10Brush}" BorderBrush="{StaticResource TkWhite34Brush}" BorderThickness="2" />
+            <Border x:Name="Focus" CornerRadius="{DynamicResource TkButtonRadius}" Opacity="0"
+                    Background="{DynamicResource TkFocusFillBrush}" />
+            <ContentPresenter x:Name="Presenter" Margin="{TemplateBinding Padding}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              RecognizesAccessKey="False"
+                              TextElement.Foreground="{TemplateBinding Foreground}" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsFocused" Value="True">
+                <!-- Fokus od razu (bez narastania podświetlenia, które dawało wrażenie opóźnienia); tylko krótkie powiększenie 80 ms -->
+                <Setter Property="Foreground" Value="{DynamicResource TkFocusTextBrush}" />
+                <Setter TargetName="Root" Property="Panel.ZIndex" Value="10" />
+                <Setter TargetName="Focus" Property="Opacity" Value="1" />
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.05" Duration="0:0:0.08" />
+                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.05" Duration="0:0:0.08" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.08" />
+                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.08" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <!-- Najechanie myszką: podświetlenie pojawia się i znika płynnie (150 ms) -->
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Root" Property="Opacity" Value="0.4" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- Pole wyboru: kwadrat 28, promień 8, ramka 2 Line; zaznaczone: wypełnienie Accent z ptaszkiem OnAccent.
+         Cały wiersz to pigułka z fokusem jak przyciski. Dwa układy: pole z lewej (domyślny) i z prawej (ustawienia). -->
+    <ControlTemplate x:Key="TkCheckBoxTemplate" TargetType="CheckBox">
+        <Grid x:Name="Root" Background="Transparent">
+            <Border x:Name="Hover" CornerRadius="{DynamicResource TkButtonRadius}" Opacity="0"
+                    Background="{StaticResource TkWhite10Brush}" BorderBrush="{StaticResource TkWhite34Brush}" BorderThickness="2" />
+            <Border x:Name="Focus" CornerRadius="{DynamicResource TkButtonRadius}" Opacity="0"
+                    Background="{DynamicResource TkFocusFillBrush}" />
+            <DockPanel Margin="{TemplateBinding Padding}">
+                <Grid x:Name="BoxHost" DockPanel.Dock="Left" Width="28" Height="28" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <Border x:Name="Box" CornerRadius="8" BorderThickness="2"
+                            Background="{StaticResource TkWhite10Brush}" BorderBrush="{DynamicResource TkLineBrush}" />
+                    <TextBlock x:Name="Check" Text="&#xE73E;" FontFamily="{DynamicResource TkIconFont}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TkOnAccentBrush}" Visibility="Collapsed" />
+                </Grid>
+                <ContentPresenter VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  RecognizesAccessKey="True"
+                                  TextElement.Foreground="{TemplateBinding Foreground}" />
+            </DockPanel>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource TkAccentBrush}" />
+                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource TkAccentBrush}" />
+                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsFocused" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource TkFocusTextBrush}" />
+                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource TkFocusTextBrush}" />
+                <Setter TargetName="Focus" Property="Opacity" Value="1" />
+            </Trigger>
+            <!-- Najechanie myszką: podświetlenie pojawia się i znika płynnie (150 ms) -->
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Root" Property="Opacity" Value="0.4" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <ControlTemplate x:Key="TkCheckBoxRightTemplate" TargetType="CheckBox">
+        <Grid x:Name="Root" Background="Transparent">
+            <Border x:Name="Hover" CornerRadius="{DynamicResource TkButtonRadius}" Opacity="0"
+                    Background="{StaticResource TkWhite10Brush}" BorderBrush="{StaticResource TkWhite34Brush}" BorderThickness="2" />
+            <Border x:Name="Focus" CornerRadius="{DynamicResource TkButtonRadius}" Opacity="0"
+                    Background="{DynamicResource TkFocusFillBrush}" />
+            <DockPanel Margin="{TemplateBinding Padding}">
+                <Grid DockPanel.Dock="Right" Width="28" Height="28" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <Border x:Name="Box" CornerRadius="8" BorderThickness="2"
+                            Background="{StaticResource TkWhite10Brush}" BorderBrush="{DynamicResource TkLineBrush}" />
+                    <TextBlock x:Name="Check" Text="&#xE73E;" FontFamily="{DynamicResource TkIconFont}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TkOnAccentBrush}" Visibility="Collapsed" />
+                </Grid>
+                <ContentPresenter VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  HorizontalAlignment="Left" RecognizesAccessKey="True"
+                                  TextElement.Foreground="{TemplateBinding Foreground}" />
+            </DockPanel>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource TkAccentBrush}" />
+                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource TkAccentBrush}" />
+                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsFocused" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource TkFocusTextBrush}" />
+                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource TkFocusTextBrush}" />
+                <Setter TargetName="Focus" Property="Opacity" Value="1" />
+            </Trigger>
+            <!-- Najechanie myszką: podświetlenie pojawia się i znika płynnie (150 ms) -->
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Root" Property="Opacity" Value="0.4" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- ===== Panel filtrów (Views\FiltersView.xaml, FiltersAdditional.xaml, CustomControls\Filter*Selection.xaml) =====
+         Budowa jak we Frost Bento: rama panelu (wygląd okien: TkWindowBrush, promień 28, ramka Line), tytuł,
+         pozycje jak w menu okien (pigułki z fokusem FocusFill), przejście do listy wyboru ze strzałką.
+         Panel leży w lewej karcie pod rzędem ikon; wysuwa się z lewej (24) i rozjaśnia, 200 ms, ease-out.
+         Transformacja w szablonach ma wiązanie (TkZeroDouble), więc WPF jej nie zamraża (ANALIZA, pułapka 32). -->
+    <Style x:Key="TkSlidePanel" TargetType="Grid">
+        <Setter Property="RenderTransformOrigin" Value="0,0" />
+        <Style.Triggers>
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" From="-24" To="0" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.16">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="TkPanelFrame" TargetType="Border">
+        <Setter Property="Margin" Value="12,0,12,12" />
+        <Setter Property="CornerRadius" Value="28" />
+        <!-- Jasna mgiełka na szkle karty (biel 10%) zamiast ciemnego tła okien: panel był za ciemny względem
+             całości (decyzja Adriana 01.12.2026). Bez nowego koloru, więc działa w każdej palecie. -->
+        <Setter Property="Background" Value="{DynamicResource TkWhite10Brush}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TkLineBrush}" />
+    </Style>
+    <Style x:Key="TkPanelTitle" TargetType="TextBlock" BasedOn="{StaticResource TkTextBase}">
+        <Setter Property="FontSize" Value="{DynamicResource TkFont28}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="Margin" Value="34,0,34,14" />
+    </Style>
+    <!-- Pozycja panelu prowadząca do listy wyboru (gatunek, platforma…): pigułka z tekstem i strzałką ›.
+         Tag = True, gdy filtr jest aktywny: kropka w kolorze akcentu przed strzałką. -->
+    <ControlTemplate x:Key="TkFilterNavTemplate" TargetType="Button">
+        <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5" SnapsToDevicePixels="False">
+            <Grid.RenderTransform>
+                <ScaleTransform ScaleX="1" ScaleY="1" CenterX="{Binding Source={StaticResource TkZeroDouble}}" />
+            </Grid.RenderTransform>
+            <Border x:Name="Hover" CornerRadius="{DynamicResource TkButtonRadius}" Opacity="0"
+                    Background="{StaticResource TkWhite10Brush}" BorderBrush="{StaticResource TkWhite34Brush}" BorderThickness="2" />
+            <Border x:Name="Focus" CornerRadius="{DynamicResource TkButtonRadius}" Opacity="0"
+                    Background="{DynamicResource TkFocusFillBrush}" />
+            <DockPanel Margin="{TemplateBinding Padding}">
+                <TextBlock DockPanel.Dock="Right" Text="&#xE76C;" FontFamily="{DynamicResource TkIconFont}" FontSize="16"
+                           VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{TemplateBinding Foreground}" />
+                <Ellipse x:Name="ActiveDot" DockPanel.Dock="Right" Width="10" Height="10" VerticalAlignment="Center" Margin="12,0,0,0"
+                         Fill="{DynamicResource TkAccentBrush}" Visibility="Collapsed" />
+                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left" RecognizesAccessKey="False"
+                                  TextElement.Foreground="{TemplateBinding Foreground}" />
+            </DockPanel>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <!-- Tag jest typu object, więc wartość porównania musi być prawdziwym Boolean (tekst „True” nie pasuje).
+                 Wyzwalacz właściwości, bo DataTrigger z RelativeSource TemplatedParent tu nie działał (sprawdzone w podglądzie). -->
+            <Trigger Property="Tag">
+                <Trigger.Value><sys:Boolean>True</sys:Boolean></Trigger.Value>
+                <Setter TargetName="ActiveDot" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsFocused" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource TkFocusTextBrush}" />
+                <Setter TargetName="Focus" Property="Opacity" Value="1" />
+                <Setter TargetName="ActiveDot" Property="Fill" Value="{DynamicResource TkFocusTextBrush}" />
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.04" Duration="0:0:0.08" />
+                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.04" Duration="0:0:0.08" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.08" />
+                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.08" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- Treść przycisku: ikona + tekst (odstęp 12).
+         Ikony w przyciskach to znaki systemowego fontu ikon Windows (Segoe Fluent Icons w Windows 11,
+         Segoe MDL2 Assets w Windows 10). Jako tekst dziedziczą kolor przycisku bez wiązań, także przy fokusie.
+         Style są jawne (bez setera Foreground), więc niejawny styl TextBlock ich nie przebarwia. -->
+    <FontFamily x:Key="TkIconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <Style x:Key="TkButtonGlyph" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource TkIconFont}" />
+        <Setter Property="FontSize" Value="{DynamicResource TkFont20}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <!-- Ikona w okrągłym przycisku rzędu ikon -->
+    <Style x:Key="TkIconGlyph" TargetType="TextBlock" BasedOn="{StaticResource TkButtonGlyph}">
+        <Setter Property="FontSize" Value="{DynamicResource TkFont21}" />
+    </Style>
+    <Style x:Key="TkButtonText" TargetType="TextBlock">
+        <Setter Property="Margin" Value="12,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontFamily" Value="{DynamicResource TkFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TkFont22}" />
+    </Style>
+
+    <!-- Pozycje „usuń” i „odinstaluj” w menu gry: kolor Error, a przy fokusie (jasne wypełnienie) FocusText -->
+    <Style x:Key="TkDangerGlyph" TargetType="TextBlock" BasedOn="{StaticResource TkButtonGlyph}">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource TkErrorBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsFocused, RelativeSource={RelativeSource AncestorType=ButtonBase}}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource TkFocusTextBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="TkDangerText" TargetType="TextBlock" BasedOn="{StaticResource TkButtonText}">
+        <Setter Property="Margin" Value="14,0,0,0" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="Foreground" Value="{DynamicResource TkErrorBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsFocused, RelativeSource={RelativeSource AncestorType=ButtonBase}}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource TkFocusTextBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Ikona w pozycji menu okna: stała szerokość 28, żeby teksty były w jednej linii -->
+    <Style x:Key="TkMenuGlyph" TargetType="TextBlock" BasedOn="{StaticResource TkButtonGlyph}">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="TkMenuText" TargetType="TextBlock" BasedOn="{StaticResource TkButtonText}">
+        <Setter Property="Margin" Value="14,0,0,0" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <!-- Nagłówek okna: 28 Semibold; nagłówek menu głównego (nazwa motywu): 28 Light, TextMuted -->
+    <Style x:Key="TkWindowHeaderText" TargetType="TextBlock" BasedOn="{StaticResource TkTextBase}">
+        <Setter Property="FontSize" Value="{DynamicResource TkFont28}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="TkWindowBrandText" TargetType="TextBlock" BasedOn="{StaticResource TkTextBase}">
+        <Setter Property="FontSize" Value="{DynamicResource TkFont28}" />
+        <Setter Property="FontWeight" Value="Light" />
+        <Setter Property="Foreground" Value="{DynamicResource TkTextMutedBrush}" />
+    </Style>
+
+    <!-- ===== Tagi i chipy ===== -->
+    <!-- Tag: tekst 17, padding 4/12, promień 15, tło biel 12%, ramka biel 18% -->
+    <Style x:Key="TkTag" TargetType="Border">
+        <Setter Property="Padding" Value="12,4,12,4" />
+        <Setter Property="CornerRadius" Value="15" />
+        <Setter Property="Background" Value="{StaticResource TkWhite12Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource TkWhite18Brush}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Margin" Value="0,0,10,10" />
+    </Style>
+    <Style x:Key="TkTagText" TargetType="TextBlock" BasedOn="{StaticResource TkCardText}">
+        <Setter Property="FontSize" Value="{DynamicResource TkFont17}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- Chip wskaźnika (wyszukiwanie, filtry): promień 16, tło biel 12%, ramka w kolorze akcentu -->
+    <Style x:Key="TkChip" TargetType="Border">
+        <Setter Property="Padding" Value="12,4,12,4" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Background" Value="{StaticResource TkWhite12Brush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TkAccentBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Margin" Value="0,0,10,0" />
+    </Style>
+    <!-- Mała pigułka LB / RB przy nazwie presetu -->
+    <Style x:Key="TkBumperPill" TargetType="Border">
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BorderBrush" Value="{StaticResource TkWhite34Brush}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Padding" Value="8,1,8,2" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="TkBumperText" TargetType="TextBlock" BasedOn="{StaticResource TkCardTextMuted}">
+        <Setter Property="FontSize" Value="{DynamicResource TkFont16}" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <!-- ===== Paski postępu ===== -->
+    <!-- Skrócony pasek HLTB: wys. 8, promień 4, tor biel 14%, wypełnienie akcent.
+         Przy zmianie gry wypełnienie rośnie od lewej w 450 ms (Binding.TargetUpdated na wartości). -->
+    <Style x:Key="TkThinBar" TargetType="ProgressBar">
+        <Setter Property="Height" Value="8" />
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border CornerRadius="4" Background="{StaticResource TkWhite14Brush}" />
+                        <Grid x:Name="PART_Track">
+                            <!-- Wypełnienie samo animuje się po zmianie wartości (Tag z NotifyOnTargetUpdated).
+                                 Animacja żyje na tym elemencie, bo zdarzenie z ProgressBar przychodzi,
+                                 zanim powstanie drzewo szablonu. -->
+                            <Border x:Name="PART_Indicator" CornerRadius="4" HorizontalAlignment="Left"
+                                    Background="{DynamicResource TkAccentBrush}" RenderTransformOrigin="0,0.5"
+                                    Tag="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, NotifyOnTargetUpdated=True}">
+                                <Border.RenderTransform>
+                                    <ScaleTransform ScaleX="1" CenterX="{Binding Source={StaticResource TkZeroDouble}}" />
+                                </Border.RenderTransform>
+                                <Border.Triggers>
+                                    <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="0" To="1" Duration="0:0:0.45">
+                                                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Border.Triggers>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Segment HLTB w szczegółach: wys. 12, promień 6, tor biel 12%.
+         Opóźnienie startu animacji w Tag (sekundy jako TimeSpan), np. Tag="0:0:0.12". -->
+
+    <!-- ===== Czas gry w formacie „42h 9m” / „9m” =====
+         Wartość (sekundy) w Tag. Formaty z lokalizacji motywu (LOCGlassniteTimeHoursFormat / MinutesFormat).
+         MathConverter: nazwy funkcji z wielkiej litery; wejście UnsetValue rzuca wyjątek, stąd Fallback/TargetNullValue. -->
+    <Style x:Key="TkPlaytimeText" TargetType="TextBlock" BasedOn="{StaticResource TkCardText}">
+        <Setter Property="Text">
+            <Setter.Value>
+                <MultiBinding Mode="OneWay" Converter="{StaticResource MathConverter}" FallbackValue="" TargetNullValue=""
+                              ConverterParameter="x &lt; 3600 ? Format(z, Floor(x / 60)) : Format(y, Floor(x / 3600), Floor(x / 60) - Floor(x / 3600) * 60)">
+                    <Binding Path="Tag" RelativeSource="{RelativeSource Self}" TargetNullValue="{StaticResource TkZeroDouble}" FallbackValue="{StaticResource TkZeroDouble}" />
+                    <Binding Path="Resources[LOCGlassniteTimeHoursFormat]" Source="{x:Static Application.Current}"
+                             TargetNullValue="{}{0}h {1}m" FallbackValue="{}{0}h {1}m" />
+                    <Binding Path="Resources[LOCGlassniteTimeMinutesFormat]" Source="{x:Static Application.Current}"
+                             TargetNullValue="{}{0}m" FallbackValue="{}{0}m" />
+                </MultiBinding>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="TkPlaytimeRun" TargetType="Run">
+        <Setter Property="Text">
+            <Setter.Value>
+                <MultiBinding Mode="OneWay" Converter="{StaticResource MathConverter}" FallbackValue="" TargetNullValue=""
+                              ConverterParameter="x &lt; 3600 ? Format(z, Floor(x / 60)) : Format(y, Floor(x / 3600), Floor(x / 60) - Floor(x / 3600) * 60)">
+                    <Binding Path="Tag" RelativeSource="{RelativeSource Self}" TargetNullValue="{StaticResource TkZeroDouble}" FallbackValue="{StaticResource TkZeroDouble}" />
+                    <Binding Path="Resources[LOCGlassniteTimeHoursFormat]" Source="{x:Static Application.Current}"
+                             TargetNullValue="{}{0}h {1}m" FallbackValue="{}{0}h {1}m" />
+                    <Binding Path="Resources[LOCGlassniteTimeMinutesFormat]" Source="{x:Static Application.Current}"
+                             TargetNullValue="{}{0}m" FallbackValue="{}{0}m" />
+                </MultiBinding>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== Wiersz listy gier (wspólny dla Playnite i podglądu offline) =====
+         Zwykły: wys. 68 (pigułka 60), krycie 58%, ikona 40, nazwa 24, czas po prawej.
+         Zaznaczony: rośnie do 108 w 150 ms (ease-out), ikona 72, nazwa 28 Semibold, druga linia.
+         Zaznaczony bez fokusu listy: tło biel 12%, ramka biel 28%. Z fokusem: FocusFill, tekst FocusText, cień. -->
+    <DataTemplate x:Key="TkGameRowTemplate">
+        <!-- Wiersz zawsze w pełnym kryciu: przy częściowym kryciu tekst „przejmował” kolor tła pod kartą
+             i na jasnych tłach był ledwo widoczny (decyzja Adriana 26.11.2026). -->
+        <Grid x:Name="Row" Height="68" Margin="14,0,14,0" Background="Transparent">
+            <!-- Podświetlenie jako gotowy obraz: animacja rozwinięcia skaluje bitmapę z cieniem zamiast liczyć cień w każdej klatce -->
+            <Border x:Name="Pill" Margin="0,4,0,4" CornerRadius="18" BorderThickness="2"
+                    BorderBrush="Transparent" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+                <Border.CacheMode><BitmapCache EnableClearType="False" SnapsToDevicePixels="False" /></Border.CacheMode>
+                <Border.RenderTransform>
+                    <ScaleTransform ScaleX="1" ScaleY="1" CenterX="{Binding Source={StaticResource TkZeroDouble}}" />
+                </Border.RenderTransform>
+            </Border>
+            <Grid x:Name="Content" Margin="16,4,16,4" RenderTransformOrigin="0.5,0.5">
+                <Grid.RenderTransform>
+                    <ScaleTransform ScaleX="1" ScaleY="1" CenterX="{Binding Source={StaticResource TkZeroDouble}}" />
+                </Grid.RenderTransform>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Ikona gry (bez ikony: tło zastępcze) -->
+                <Grid x:Name="IconBox" Width="40" Height="40" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                    <Grid.RenderTransform>
+                        <ScaleTransform ScaleX="1" ScaleY="1" CenterX="{Binding Source={StaticResource TkZeroDouble}}" />
+                    </Grid.RenderTransform>
+                    <Border x:Name="IconFallback" Visibility="Collapsed" CornerRadius="10" Background="{DynamicResource TkFallbackRadialBrush}" />
+                    <Border x:Name="IconImage" CornerRadius="10">
+                        <Border.Background>
+                            <ImageBrush ImageSource="{Binding IconObjectCached, IsAsync=True}" Stretch="UniformToFill" />
+                        </Border.Background>
+                    </Border>
+                </Grid>
+
+                <StackPanel x:Name="Texts" Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <StackPanel.RenderTransform>
+                        <TranslateTransform X="{Binding Source={StaticResource TkZeroDouble}}" />
+                    </StackPanel.RenderTransform>
+                    <TextBlock x:Name="Name" Text="{Binding DisplayName}" Style="{StaticResource TkCardText}"
+                               FontSize="{DynamicResource TkFont24}" VerticalAlignment="Center" />
+                    <!-- Druga linia (tylko zaznaczony): „Niezainstalowana · 42h 9m · ostatnio: …” albo „nie uruchomiona”.
+                         Osobne teksty zamiast Run: tekst Run ustawiany stylem nie odświeża TextBlock. -->
+                    <DockPanel x:Name="Second" Margin="0,2,0,0" Visibility="Collapsed" LastChildFill="True"
+                               TextElement.Foreground="{DynamicResource TkTextMutedBrush}">
+                        <TextBlock x:Name="SecNotInstalled" DockPanel.Dock="Left" Style="{StaticResource TkCardTextMuted}" FontSize="{DynamicResource TkFont18}"
+                                   Text="{DynamicResource LOCGlassniteNotInstalled}" Visibility="Collapsed" />
+                        <TextBlock x:Name="SecDot1" DockPanel.Dock="Left" Style="{StaticResource TkCardTextMuted}" FontSize="{DynamicResource TkFont18}"
+                                   Text=" · " Visibility="Collapsed" />
+                        <TextBlock x:Name="SecTime" DockPanel.Dock="Left" Style="{StaticResource TkPlaytimeText}" FontSize="{DynamicResource TkFont18}"
+                                   Foreground="{DynamicResource TkTextMutedBrush}" Tag="{Binding Playtime}" />
+                        <TextBlock x:Name="SecDot2" DockPanel.Dock="Left" Style="{StaticResource TkCardTextMuted}" FontSize="{DynamicResource TkFont18}" Text=" · " />
+                        <TextBlock x:Name="SecLast" Style="{StaticResource TkCardTextMuted}" FontSize="{DynamicResource TkFont18}">
+                            <TextBlock.Text>
+                                <MultiBinding StringFormat="{}{0} {1}" FallbackValue="">
+                                    <Binding Path="Resources[LOCGlassniteLastPlayedShort]" Source="{x:Static Application.Current}" />
+                                    <Binding Path="LastActivity" Converter="{StaticResource DateTimeToLastPlayedConverter}" />
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                        <TextBlock x:Name="SecNever" Style="{StaticResource TkCardTextMuted}" FontSize="{DynamicResource TkFont18}"
+                                   Text="{DynamicResource LOCGlassniteNeverLaunchedShort}" Visibility="Collapsed" />
+                    </DockPanel>
+                </StackPanel>
+
+                <!-- Po prawej: czas gry albo pusty okrąg (gra niezainstalowana) -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Ulubiona: gwiazdka po prawej, przed czasem (zostaje też w zaznaczonym wierszu) -->
+                    <Path x:Name="Star" Data="{StaticResource TkGeoStar}" Width="18" Height="18" Stretch="Uniform"
+                          VerticalAlignment="Center" Fill="{DynamicResource TkAccentBrush}" Visibility="Collapsed" />
+                    <Grid x:Name="Right" Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="Time" Style="{StaticResource TkPlaytimeText}" Tag="{Binding Playtime}"
+                                   FontSize="{DynamicResource TkFont18}" Foreground="{DynamicResource TkTextMutedBrush}" />
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Favorite}" Value="True">
+                <Setter TargetName="Star" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Playtime}" Value="0">
+                <Setter TargetName="Time" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="SecTime" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="SecDot2" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsInstalled}" Value="False">
+                <Setter TargetName="Time" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="SecNotInstalled" Property="Visibility" Value="Visible" />
+                <Setter TargetName="SecDot1" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding LastActivity}" Value="{x:Null}">
+                <Setter TargetName="SecLast" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="SecNever" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IconObjectCached}" Value="{x:Null}">
+                <Setter TargetName="IconFallback" Property="Visibility" Value="Visible" />
+                <Setter TargetName="IconImage" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+
+            <!-- Zaznaczony -->
+            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                <!-- Rozmiar zmienia się od razu (jedno przeliczenie układu listy zamiast przeliczania w każdej klatce,
+                     co dawało „szarpanie”). Podświetlenie jest widoczne od razu (bez narastania, które wyglądało
+                     na opóźnienie), a krótko (120–160 ms) dorabia się ruch: podświetlenie dociąga od lewej,
+                     ikona „wyskakuje” z lekkim odbiciem, tekst dojeżdża z lewej. Same transformacje (tylko rysowanie). -->
+                <Setter TargetName="Row" Property="Height" Value="108" />
+                <Setter TargetName="IconBox" Property="Width" Value="72" />
+                <Setter TargetName="IconBox" Property="Height" Value="72" />
+                <Setter TargetName="Name" Property="FontSize" Value="{DynamicResource TkFont28}" />
+                <Setter TargetName="Name" Property="FontWeight" Value="SemiBold" />
+                <Setter TargetName="Second" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Right" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="Pill" Property="Background" Value="{StaticResource TkWhite12Brush}" />
+                <Setter TargetName="Pill" Property="BorderBrush" Value="{StaticResource TkWhite28Brush}" />
+                <Setter TargetName="IconFallback" Property="CornerRadius" Value="14" />
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <!-- „Pop” zaznaczenia (prośba Adriana 28.11.2026): podświetlenie i treść wiersza rosną ponad rozmiar
+                                 docelowy (120 ms, szybki start) i lekko się cofają (160 ms). Podświetlenie mocniej w pionie
+                                 (0,82 → 1,08 → 1), w poziomie i treść 0,94 → 1,035 → 1. Środek skalowania w środku wiersza;
+                                 margines wiersza 14 mieści powiększenie, więc nic nie jest przycinane.
+                                 Wcześniej: podświetlenie tylko 0,96 → 1 w poziomie, 120 ms. -->
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Pill" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)">
+                                <EasingDoubleKeyFrame KeyTime="0:0:0" Value="0.94" />
+                                <EasingDoubleKeyFrame KeyTime="0:0:0.12" Value="1.035">
+                                    <EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction>
+                                </EasingDoubleKeyFrame>
+                                <EasingDoubleKeyFrame KeyTime="0:0:0.28" Value="1">
+                                    <EasingDoubleKeyFrame.EasingFunction><SineEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction>
+                                </EasingDoubleKeyFrame>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Pill" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)">
+                                <EasingDoubleKeyFrame KeyTime="0:0:0" Value="0.82" />
+                                <EasingDoubleKeyFrame KeyTime="0:0:0.12" Value="1.08">
+                                    <EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction>
+                                </EasingDoubleKeyFrame>
+                                <EasingDoubleKeyFrame KeyTime="0:0:0.28" Value="1">
+                                    <EasingDoubleKeyFrame.EasingFunction><SineEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction>
+                                </EasingDoubleKeyFrame>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Content" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)">
+                                <EasingDoubleKeyFrame KeyTime="0:0:0" Value="0.94" />
+                                <EasingDoubleKeyFrame KeyTime="0:0:0.12" Value="1.035">
+                                    <EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction>
+                                </EasingDoubleKeyFrame>
+                                <EasingDoubleKeyFrame KeyTime="0:0:0.28" Value="1">
+                                    <EasingDoubleKeyFrame.EasingFunction><SineEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction>
+                                </EasingDoubleKeyFrame>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Content" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)">
+                                <EasingDoubleKeyFrame KeyTime="0:0:0" Value="0.94" />
+                                <EasingDoubleKeyFrame KeyTime="0:0:0.12" Value="1.035">
+                                    <EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction>
+                                </EasingDoubleKeyFrame>
+                                <EasingDoubleKeyFrame KeyTime="0:0:0.28" Value="1">
+                                    <EasingDoubleKeyFrame.EasingFunction><SineEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction>
+                                </EasingDoubleKeyFrame>
+                            </DoubleAnimationUsingKeyFrames>
+                            <!-- Ikona gry NA PRÓBĘ (26.11.2026): pojawia się powoli (krycie 0,3 -> 1) z lekkim zoomem (0,9 -> 1), 400 ms.
+                                 Cofnięcie: bez animacji krycia, skala From="0.8" Duration="0:0:0.16" z BackEase Amplitude="0.4". -->
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Opacity" From="0.3" To="1" Duration="0:0:0.4">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="0.9" To="1" Duration="0:0:0.4">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.9" To="1" Duration="0:0:0.4">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Texts" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" From="-8" To="0" Duration="0:0:0.14">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
+            </DataTrigger>
+
+            <!-- Zaznaczony i lista ma fokus. Fokus logiczny (IsFocused), nie klawiatury: otwarte okno Playnite (menu gry,
+                 menu główne) zabiera fokus klawiatury, a logiczny zostaje, więc wiersz pod oknem się nie zmienia. Przy
+                 IsKeyboardFocusWithin wiersz w chwili otwierania tracił podświetlenie i cień, a ekran główny pod oknem
+                 (BitmapCache) rysował się od nowa w trakcie animacji okna; z przycisków było płynnie, bo przyciski
+                 mają IsFocused (zgłoszenie Adriana 03.12.2026). -->
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True" />
+                    <Condition Binding="{Binding IsFocused, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True" />
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="Pill" Property="Background" Value="{DynamicResource TkFocusFillBrush}" />
+                <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource TkFocusFillBrush}" />
+                <Setter TargetName="Pill" Property="Effect" Value="{StaticResource TkRowFocusShadowEffect}" />
+                <Setter TargetName="Star" Property="Fill" Value="{DynamicResource TkFocusTextBrush}" />
+                <Setter TargetName="Name" Property="Foreground" Value="{DynamicResource TkFocusTextBrush}" />
+                <Setter TargetName="Name" Property="Effect" Value="{x:Null}" />
+                <Setter TargetName="Second" Property="Opacity" Value="0.72" />
+                <Setter TargetName="SecNotInstalled" Property="Foreground" Value="{DynamicResource TkFocusTextBrush}" />
+                <Setter TargetName="SecDot1" Property="Foreground" Value="{DynamicResource TkFocusTextBrush}" />
+                <Setter TargetName="SecTime" Property="Foreground" Value="{DynamicResource TkFocusTextBrush}" />
+                <Setter TargetName="SecDot2" Property="Foreground" Value="{DynamicResource TkFocusTextBrush}" />
+                <Setter TargetName="SecLast" Property="Foreground" Value="{DynamicResource TkFocusTextBrush}" />
+                <Setter TargetName="SecNever" Property="Foreground" Value="{DynamicResource TkFocusTextBrush}" />
+                <Setter TargetName="SecNotInstalled" Property="Effect" Value="{x:Null}" />
+                <Setter TargetName="SecDot1" Property="Effect" Value="{x:Null}" />
+                <Setter TargetName="SecTime" Property="Effect" Value="{x:Null}" />
+                <Setter TargetName="SecDot2" Property="Effect" Value="{x:Null}" />
+                <Setter TargetName="SecLast" Property="Effect" Value="{x:Null}" />
+                <Setter TargetName="SecNever" Property="Effect" Value="{x:Null}" />
+            </MultiDataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- ===== Wariant listy „Powiększony wiersz” (TkListVariant = Zoom; specyfikacja Adriana 04.12.2026) =====
+         Zwykły: wys. 96, ikona 60 (promień 14), tytuł 22, bez tła.
+         Między wierszami pozioma linia jak w „Pigułkach” (8 odstępu, żeby 5 wierszy + zaznaczony mieściło się w liście).
+         Zaznaczony: wys. 192, tło biel 7 % (przy fokusie listy 12 %), ramka biel 50 %, ikona 148 (promień 22), tytuł 26 SemiBold do 2 linii,
+         pod nim linia statusu 19 (szara #D2D2D2, z cieniem). Przejście 200 ms z wyhamowaniem, powrót tą samą drogą.
+         Tytuł rośnie skalą układu 1 → 1,18 (22 → 26; 30 → 36 ze specyfikacji było za duże, decyzja Adriana 04.12.2026), więc zawija się jak przy 36 i idzie za opcją „Wielkość tekstu”.
+         Odstęp od krawędzi karty 34: padding karty 36 − lista 14 + panel 2 + wiersz 10.
+         Transformacje i pędzle animowane w szablonie mają wiązanie, żeby WPF ich nie zamroził (Wiedza, ANALIZA 32). -->
+    <DataTemplate x:Key="TkGameRowZoomTemplate">
+        <StackPanel Margin="10,0,10,0" Background="Transparent">
+        <Grid x:Name="Row" Height="96" Background="Transparent">
+            <Border x:Name="Frame" CornerRadius="20" BorderThickness="2" Opacity="0"
+                    Background="{StaticResource TkWhite07Brush}" BorderBrush="{StaticResource TkWhite50Brush}" />
+            <Grid Margin="18,0,18,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid x:Name="IconBox" Width="60" Height="60" VerticalAlignment="Center">
+                    <Border x:Name="IconFallback" Visibility="Collapsed" CornerRadius="14" Background="{StaticResource TkWhite15Brush}" />
+                    <Border x:Name="IconImage" CornerRadius="14">
+                        <Border.Background>
+                            <ImageBrush ImageSource="{Binding IconObjectCached, IsAsync=True}" Stretch="UniformToFill" />
+                        </Border.Background>
+                    </Border>
+                </Grid>
+                <StackPanel Grid.Column="1" Margin="18,0,18,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="Name" Text="{Binding DisplayName}" Style="{StaticResource TkCardText}"
+                               FontSize="{DynamicResource TkFont22}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                               LineStackingStrategy="BlockLineHeight"
+                               LineHeight="{Binding FontSize, RelativeSource={RelativeSource Self}, Converter={StaticResource MathConverter}, ConverterParameter='x * 1.2', FallbackValue=26.4}"
+                               MaxHeight="{Binding FontSize, RelativeSource={RelativeSource Self}, Converter={StaticResource MathConverter}, ConverterParameter='x * 2.4', FallbackValue=52.8}">
+                        <TextBlock.LayoutTransform>
+                            <ScaleTransform ScaleX="1" ScaleY="1" CenterX="{Binding Source={StaticResource TkZeroDouble}}" />
+                        </TextBlock.LayoutTransform>
+                    </TextBlock>
+                    <!-- Linia statusu: „Zainstalowana · 41h 12m”, bez czasu gry „… · nie uruchomiona” -->
+                    <StackPanel x:Name="Status" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed" Opacity="0">
+                        <TextBlock x:Name="StInstalled" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Effect="{DynamicResource TkListStatusTextEffect}"
+                                   Foreground="{StaticResource TkListStatusBrush}" Text="{DynamicResource LOCGlassniteInstalled}" />
+                        <TextBlock x:Name="StNotInstalled" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Effect="{DynamicResource TkListStatusTextEffect}"
+                                   Foreground="{StaticResource TkListStatusBrush}" Text="{DynamicResource LOCGlassniteNotInstalled}" Visibility="Collapsed" />
+                        <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Effect="{DynamicResource TkListStatusTextEffect}"
+                                   Foreground="{StaticResource TkListStatusBrush}" Text=" · " />
+                        <TextBlock x:Name="StTime" Style="{StaticResource TkPlaytimeText}" FontSize="{DynamicResource TkFont19}" Effect="{DynamicResource TkListStatusTextEffect}"
+                                   Foreground="{StaticResource TkListStatusBrush}" Tag="{Binding Playtime}" />
+                        <TextBlock x:Name="StNever" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Effect="{DynamicResource TkListStatusTextEffect}"
+                                   Foreground="{StaticResource TkListStatusBrush}" Text="{DynamicResource LOCGlassniteNeverLaunchedShort}" Visibility="Collapsed" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Grid>
+            <!-- Linia między wierszami jak w „Pigułkach”, krótsza od kolumny o 36 z każdej strony; odstęp 4 + 1 + 3 = 8.
+                 Lista przewija się co wiersz (ScrollUnit Item) i ma 732 wysokości: 5 × (96 + 8) + (192 + 8) = 720 się mieści,
+                 więc zaznaczony wiersz przy ruchu w dół stoi na dole. Przy odstępie 12 wychodziło 744 i pod zaznaczonym zostawała dziura. -->
+            <Border Height="1" Margin="36,4,36,3" Background="{StaticResource TkWhite14Brush}" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IconObjectCached}" Value="{x:Null}">
+                <Setter TargetName="IconFallback" Property="Visibility" Value="Visible" />
+                <Setter TargetName="IconImage" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsInstalled}" Value="False">
+                <Setter TargetName="StInstalled" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="StNotInstalled" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Playtime}" Value="0">
+                <Setter TargetName="StTime" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="StNever" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                <Setter TargetName="Name" Property="FontWeight" Value="SemiBold" />
+                <Setter TargetName="Name" Property="TextWrapping" Value="Wrap" />
+                <Setter TargetName="Status" Property="Visibility" Value="Visible" />
+                <Setter TargetName="IconFallback" Property="CornerRadius" Value="22" />
+                <Setter TargetName="IconImage" Property="CornerRadius" Value="22" />
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Row" Storyboard.TargetProperty="Height" To="192" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Width" To="148" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Height" To="148" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Name" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleX)" To="1.18" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Name" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleY)" To="1.18" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Frame" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Status" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
+                <DataTrigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Row" Storyboard.TargetProperty="Height" To="96" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Width" To="60" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Height" To="60" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Name" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Name" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Frame" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Status" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.ExitActions>
+            </DataTrigger>
+            <!-- Zaznaczony i lista ma fokus (fokus logiczny, jak w TkGameRowTemplate): ramka w kolorze akcentu, grubsza, jaśniejsze tło.
+                 Bez fokusu listy (fokus na przyciskach) zostaje cienka ramka biel 50 %. -->
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True" />
+                    <Condition Binding="{Binding IsFocused, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True" />
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource TkAccentBrush}" />
+                <Setter TargetName="Frame" Property="BorderThickness" Value="3" />
+                <Setter TargetName="Frame" Property="Background" Value="{StaticResource TkWhite12Brush}" />
+            </MultiDataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- ===== Wariant listy „Pigułki” (TkListVariant = Pills; specyfikacja Adriana 04.12.2026) =====
+         Zwykła: wys. 92, promień 46 (pełne końce), tło biel 7 %, ikona 60 w kole, tytuł 22.
+         Między pigułkami pozioma linia (krótsza od kolumny), razem 12 odstępu.
+         Zaznaczona: wys. 184, promień 40, ikona 140, tytuł 26 SemiBold do 2 linii, linia statusu 19 (szara, z cieniem), ramka biel 50 % (2).
+         Zaznaczona przy fokusie listy: ramka w kolorze akcentu (3) i jaśniejsza pigułka, jak w „Dużej ikonie”.
+         Odwrócone kolory przy fokusie (jasna pigułka) zastąpione 04.12.2026 (decyzja Adriana). -->
+    <DataTemplate x:Key="TkGameRowPillsTemplate">
+        <StackPanel Margin="10,0,10,0" Background="Transparent">
+            <Border x:Name="Pill" Height="92" CornerRadius="46" Padding="18,0,18,0" Background="{StaticResource TkWhite07Brush}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <!-- Ramka zaznaczonej pigułki jak w „Dużej ikonie”: nakładka na całą pigułkę (wychodzi poza padding 18),
+                         więc grubsza ramka przy fokusie nie przesuwa treści. Promień idzie za pigułką (46 → 40). -->
+                    <Border x:Name="Frame" Grid.ColumnSpan="3" Margin="-18,0,-18,0" BorderThickness="2" Opacity="0"
+                            CornerRadius="{Binding CornerRadius, ElementName=Pill}" BorderBrush="{StaticResource TkWhite50Brush}" />
+                    <Grid x:Name="IconBox" Width="60" Height="60" VerticalAlignment="Center">
+                        <Ellipse x:Name="IconFallback" Visibility="Collapsed" Fill="{StaticResource TkWhite15Brush}" />
+                        <Ellipse x:Name="IconImage">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="{Binding IconObjectCached, IsAsync=True}" Stretch="UniformToFill" />
+                            </Ellipse.Fill>
+                        </Ellipse>
+                    </Grid>
+                    <StackPanel Grid.Column="1" Margin="18,0,18,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="Name" Text="{Binding DisplayName}" Style="{StaticResource TkCardText}"
+                                   FontSize="{DynamicResource TkFont22}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                   LineStackingStrategy="BlockLineHeight"
+                                   LineHeight="{Binding FontSize, RelativeSource={RelativeSource Self}, Converter={StaticResource MathConverter}, ConverterParameter='x * 1.2', FallbackValue=26.4}"
+                                   MaxHeight="{Binding FontSize, RelativeSource={RelativeSource Self}, Converter={StaticResource MathConverter}, ConverterParameter='x * 2.4', FallbackValue=52.8}">
+                            <TextBlock.Foreground>
+                                <SolidColorBrush Color="{Binding Source={StaticResource TkTextColor}}" />
+                            </TextBlock.Foreground>
+                            <TextBlock.LayoutTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="1" CenterX="{Binding Source={StaticResource TkZeroDouble}}" />
+                            </TextBlock.LayoutTransform>
+                        </TextBlock>
+                        <!-- Linia statusu jak w „Powiększonym wierszu”; kolor bierze z TextElement.Foreground panelu (animowany) -->
+                        <StackPanel x:Name="Status" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed" Opacity="0">
+                            <TextElement.Foreground>
+                                <SolidColorBrush Color="{Binding Source={StaticResource TkListStatusColor}}" />
+                            </TextElement.Foreground>
+                            <TextBlock x:Name="StInstalled" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Effect="{DynamicResource TkListStatusTextEffect}"
+                                       Foreground="{Binding (TextElement.Foreground), ElementName=Status}" Text="{DynamicResource LOCGlassniteInstalled}" />
+                            <TextBlock x:Name="StNotInstalled" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Effect="{DynamicResource TkListStatusTextEffect}"
+                                       Foreground="{Binding (TextElement.Foreground), ElementName=Status}" Text="{DynamicResource LOCGlassniteNotInstalled}" Visibility="Collapsed" />
+                            <TextBlock x:Name="StDot" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Effect="{DynamicResource TkListStatusTextEffect}"
+                                       Foreground="{Binding (TextElement.Foreground), ElementName=Status}" Text=" · " />
+                            <TextBlock x:Name="StTime" Style="{StaticResource TkPlaytimeText}" FontSize="{DynamicResource TkFont19}" Effect="{DynamicResource TkListStatusTextEffect}"
+                                       Foreground="{Binding (TextElement.Foreground), ElementName=Status}" Tag="{Binding Playtime}" />
+                            <TextBlock x:Name="StNever" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Effect="{DynamicResource TkListStatusTextEffect}"
+                                       Foreground="{Binding (TextElement.Foreground), ElementName=Status}" Text="{DynamicResource LOCGlassniteNeverLaunchedShort}" Visibility="Collapsed" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <!-- Linia między pigułkami: 6 + 1 + 5 = 12 odstępu, krótsza od kolumny o 36 z każdej strony -->
+            <Border Height="1" Margin="36,6,36,5" Background="{StaticResource TkWhite14Brush}" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IconObjectCached}" Value="{x:Null}">
+                <Setter TargetName="IconFallback" Property="Visibility" Value="Visible" />
+                <Setter TargetName="IconImage" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsInstalled}" Value="False">
+                <Setter TargetName="StInstalled" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="StNotInstalled" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Playtime}" Value="0">
+                <Setter TargetName="StTime" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="StNever" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+
+            <!-- Zaznaczona: rozmiar -->
+            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                <Setter TargetName="Name" Property="FontWeight" Value="SemiBold" />
+                <Setter TargetName="Name" Property="TextWrapping" Value="Wrap" />
+                <Setter TargetName="Status" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Pill" Property="CornerRadius" Value="40" />
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Pill" Storyboard.TargetProperty="Height" To="184" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Width" To="140" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Height" To="140" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Name" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleX)" To="1.18" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Name" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleY)" To="1.18" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Status" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Frame" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
+                <DataTrigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Frame" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Pill" Storyboard.TargetProperty="Height" To="92" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Width" To="60" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Height" To="60" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Name" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Name" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Status" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.ExitActions>
+            </DataTrigger>
+
+            <!-- Zaznaczona i lista ma fokus (fokus logiczny, jak w TkGameRowTemplate): jak w „Dużej ikonie” ramka w kolorze akcentu,
+                 grubsza, lekko jaśniejsza pigułka. Bez fokusu listy cienka ramka biel 50 %. -->
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True" />
+                    <Condition Binding="{Binding IsFocused, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True" />
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource TkAccentBrush}" />
+                <Setter TargetName="Frame" Property="BorderThickness" Value="3" />
+                <Setter TargetName="Frame" Property="Background" Value="{StaticResource TkWhite07Brush}" />
+            </MultiDataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- ===== Wariant listy „Baner z tłem gry” (TkListVariant = BannerBg; specyfikacja Adriana 05.12.2026) =====
+         Zwykły wiersz: wys. 96, promień 20, padding 18, tło biel 7 %, ikona 60 (promień 14), tytuł w jednej linii.
+         Zaznaczony: wys. 210, ramka 3 biała, szkło 7 % zostaje, na nim obraz tła gry (ImageStringToImageConverter, ładowany tylko dla zaznaczonego)
+         pod czarnym gradientem TkBannerBlackBrush (jak w Banerze); bez obrazu gradient #3A3A3A → #1A1A1A. Ikona 110, tytuł SemiBold do 2 linii,
+         linia statusu biel 85 %. Przejście 200 ms (CubicEase). Odstęp między wierszami 10. -->
+    <DataTemplate x:Key="TkGameRowBannerBgTemplate">
+        <StackPanel Margin="10,0,10,0" Background="Transparent">
+            <Grid x:Name="Row" Height="96">
+                <Image x:Name="ArtSrc" Visibility="Collapsed" />
+                <Border x:Name="Glass" CornerRadius="20" Background="{StaticResource TkBlack10Brush}" BorderThickness="1.5" BorderBrush="{StaticResource TkWhite17Brush}" />
+                <Grid x:Name="Art" Opacity="0">
+                    <Border CornerRadius="20" Background="{StaticResource TkBannerBgFallbackBrush}" />
+                    <Border CornerRadius="20">
+                        <Border.Background>
+                            <ImageBrush ImageSource="{Binding Source, ElementName=ArtSrc}" Stretch="UniformToFill" />
+                        </Border.Background>
+                    </Border>
+                    <Border CornerRadius="20" Background="{StaticResource TkBannerBlackBrush}" />
+                </Grid>
+                <Border x:Name="Frame" CornerRadius="20" BorderThickness="3" BorderBrush="{StaticResource TkWhiteBrush}" Opacity="0" />
+                <Grid Margin="18,0,18,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid x:Name="IconBox" Width="60" Height="60" VerticalAlignment="Center">
+                        <Border x:Name="IconFallback" Visibility="Collapsed" CornerRadius="14" Background="{StaticResource TkWhite15Brush}" />
+                        <Border x:Name="IconImage" CornerRadius="14">
+                            <Border.Background>
+                                <ImageBrush ImageSource="{Binding IconObjectCached, IsAsync=True}" Stretch="UniformToFill" />
+                            </Border.Background>
+                        </Border>
+                    </Grid>
+                    <StackPanel Grid.Column="1" Margin="18,0,18,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="Name" Text="{Binding DisplayName}" Style="{StaticResource TkCardText}" Foreground="{StaticResource TkWhiteBrush}"
+                                   FontSize="{DynamicResource TkFont22}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                   LineStackingStrategy="BlockLineHeight"
+                                   LineHeight="{Binding FontSize, RelativeSource={RelativeSource Self}, Converter={StaticResource MathConverter}, ConverterParameter='x * 1.2', FallbackValue=26.4}"
+                                   MaxHeight="{Binding FontSize, RelativeSource={RelativeSource Self}, Converter={StaticResource MathConverter}, ConverterParameter='x * 2.4', FallbackValue=52.8}" />
+                        <StackPanel x:Name="Status" Orientation="Horizontal" Margin="0,6,0,0" Visibility="Collapsed" Opacity="0">
+                            <TextBlock x:Name="StInstalled" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Foreground="{StaticResource TkWhite85Brush}" Effect="{DynamicResource TkListStatusTextEffect}" Text="{DynamicResource LOCGlassniteInstalled}" />
+                            <TextBlock x:Name="StNotInstalled" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Foreground="{StaticResource TkWhite85Brush}" Effect="{DynamicResource TkListStatusTextEffect}" Text="{DynamicResource LOCGlassniteNotInstalled}" Visibility="Collapsed" />
+                            <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Foreground="{StaticResource TkWhite85Brush}" Effect="{DynamicResource TkListStatusTextEffect}" Text=" · " />
+                            <TextBlock x:Name="StTime" Style="{StaticResource TkPlaytimeText}" FontSize="{DynamicResource TkFont19}" Foreground="{StaticResource TkWhite85Brush}" Effect="{DynamicResource TkListStatusTextEffect}" Tag="{Binding Playtime}" />
+                            <TextBlock x:Name="StNever" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Foreground="{StaticResource TkWhite85Brush}" Effect="{DynamicResource TkListStatusTextEffect}" Text="{DynamicResource LOCGlassniteNeverLaunchedShort}" Visibility="Collapsed" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+            <Border Height="10" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IconObjectCached}" Value="{x:Null}">
+                <Setter TargetName="IconFallback" Property="Visibility" Value="Visible" />
+                <Setter TargetName="IconImage" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsInstalled}" Value="False">
+                <Setter TargetName="StInstalled" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="StNotInstalled" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Playtime}" Value="0">
+                <Setter TargetName="StTime" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="StNever" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                <Setter TargetName="ArtSrc" Property="Source" Value="{Binding DisplayBackgroundImage, Converter={StaticResource ImageStringToImageConverter}}" />
+                <Setter TargetName="Name" Property="FontWeight" Value="SemiBold" />
+                <Setter TargetName="Name" Property="TextWrapping" Value="Wrap" />
+                <Setter TargetName="Status" Property="Visibility" Value="Visible" />
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Row" Storyboard.TargetProperty="Height" To="210" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Width" To="110" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Height" To="110" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Frame" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Status" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
+                <DataTrigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Row" Storyboard.TargetProperty="Height" To="96" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Width" To="60" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Height" To="60" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Art" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Frame" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Status" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.ExitActions>
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+    <!-- ===== Warianty kart: Karty z tłem (Banner), Karty ze szczegółami (Score); Szkło (Glass) usunięte 05.12.2026 — specyfikacja Adriana 05.12.2026 =====
+         Jeden szablon, różnice z wyzwalaczy na TkListVariant (Tag elementu Card).
+         Lista pokazuje 3 karty, aktywna w środku, a na końcach listy pierwsza na górze i ostatnia na dole (Main.xaml: przewinięcie = Max(0, Min(numer − 1, liczba − 3)) wierszy).
+         Wiersz = karta + odstęp 16 pod nią. Przewijanie w pikselach odpadło: lista wirtualna szacuje niewczytane wiersze po średniej
+         (przy kartach 140/394 przewinięcie trafiało obok), a AlternationIndex przy wirtualizacji nie jest numerem gry.
+         Odstęp 16 pod ostatnią kartą wystaje poza listę; gdy WPF przewinie przez to dalej niż liczba − 3, wyzwalacz w Main.xaml cofa (LineUp; tylko na końcu listy, inaczej psuł ruch w górę i kółko myszy).
+         Nieaktywna: 140, promień 24, margines 22, ikona 84 (promień 18), tytuł 22, linia opisu 19 szara #D2D2D2 z cieniem „źródło · gatunek · rok” (jak linia statusu w pozostałych wariantach).
+         Aktywna: 394, treść od góry (26), ikona 150 (promień 26), tytuł 22 → 26 SemiBold (skala 1,18, do 2 linii), 22 niżej blok danych.
+         Odstęp od krawędzi karty 34: padding karty 36 − lista 14 + panel 2 + wiersz 10.
+         Blok danych ma automatyczne przycięcie w wierszu *, więc przy dużym tekście nic nie wychodzi poza kartę.
+         Odstępstwa od specyfikacji (pierwszeństwo czytelności): w „Ocenie w kole” bez etykiet producenta i rozmiaru (są w tabelce),
+         za to pierwsza etykieta „Zainstalowana / Niezainstalowana”, bo ten wariant nie ma kółka statusu.
+         Ocena = ocena graczy (CommunityScore). Gdy lista nie ma fokusu, obwódka aktywnej karty przygasa do bieli 34 %. -->
+    <DataTemplate x:Key="TkGameRowCardTemplate">
+        <!-- Wiersz = karta + odstęp 16 pod nią. Lista przewija się o całe wiersze (ScrollUnit Item: bez szacowania wysokości),
+             płynny przejazd i miejsce nad pierwszą grą daje przesunięcie panelu listy (Views\Main.xaml, ListPanel). -->
+        <StackPanel Margin="10,0,10,0" Background="Transparent">
+            <Grid x:Name="Card" Height="140" Tag="{DynamicResource TkListVariant}">
+                <Image x:Name="BannerSrc" Visibility="Collapsed" />
+                <Border x:Name="TileBrush" Visibility="Collapsed" Background="{StaticResource TkBlack18Brush}" />
+                <Border x:Name="ChipBrush" Visibility="Collapsed" Background="{StaticResource TkBlack18Brush}" />
+                <!-- Baner: obraz tła gry przycięty do karty (bez obrazu gradient zastępczy); na nim czarny gradient TkBannerBlackBrush (prawie czerń z lewej) -->
+                <Grid x:Name="Banner" Visibility="Collapsed" Opacity="0.45">
+                    <Border CornerRadius="24" Background="{StaticResource TkBannerFallbackBrush}" />
+                    <Border CornerRadius="24">
+                        <Border.Background>
+                            <ImageBrush ImageSource="{Binding Source, ElementName=BannerSrc}" Stretch="UniformToFill" />
+                        </Border.Background>
+                    </Border>
+                    <Border CornerRadius="24" Background="{StaticResource TkBannerBlackBrush}" />
+                </Grid>
+                <Border x:Name="Bg" CornerRadius="24" BorderThickness="2"
+                        Background="{StaticResource TkBlack18Brush}" BorderBrush="{DynamicResource TkLineBrush}" />
+                <Border x:Name="BgActive" CornerRadius="24" BorderThickness="2" Opacity="0"
+                        Background="{StaticResource TkBlack18Brush}" BorderBrush="{StaticResource TkWhite55Brush}" />
+                <!-- Blask (Karty z tłem, Karty ze szczegółami): stałe odbicie (tylko prawy pas), przy aktywnej karcie mocniejsze; animowany błysk usunięty 05.12.2026
+                     ukośnie po karcie po wybraniu gry (dwa przejścia, potem stoi; bez ciągłej animacji) -->
+                <Grid x:Name="Shine" Visibility="{DynamicResource TkListShineVisibility}" IsHitTestVisible="False">
+                    <Border x:Name="Sheen" CornerRadius="24" Opacity="0.55" Background="{StaticResource TkCardSheenBrush}" />
+                </Grid>
+                <Grid x:Name="Content" Margin="22,28,22,16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <!-- Górny rząd: ikona | tytuł i linia opisu | kółko statusu albo ocena -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid x:Name="IconBox" Width="84" Height="84" VerticalAlignment="Top">
+                            <Border x:Name="IconFallback" Visibility="Collapsed" CornerRadius="18" Background="{StaticResource TkWhite15Brush}" />
+                            <Border x:Name="IconImage" CornerRadius="18">
+                                <Border.Background>
+                                    <ImageBrush ImageSource="{Binding IconObjectCached, IsAsync=True}" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                        </Grid>
+                        <StackPanel x:Name="TitleBlock" Grid.Column="1" Margin="20,0,16,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="Name" Text="{Binding DisplayName}" Style="{StaticResource TkCardText}"
+                                       FontSize="{DynamicResource TkFont22}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                       LineStackingStrategy="BlockLineHeight"
+                                       LineHeight="{Binding FontSize, RelativeSource={RelativeSource Self}, Converter={StaticResource MathConverter}, ConverterParameter='x * 1.2', FallbackValue=26.4}"
+                                       MaxHeight="{Binding FontSize, RelativeSource={RelativeSource Self}, Converter={StaticResource MathConverter}, ConverterParameter='x * 2.4', FallbackValue=52.8}">
+                                <TextBlock.LayoutTransform>
+                                    <ScaleTransform ScaleX="1" ScaleY="1" CenterX="{Binding Source={StaticResource TkZeroDouble}}" />
+                                </TextBlock.LayoutTransform>
+                            </TextBlock>
+                            <!-- „Steam · RPG akcji · 2022”: brakujące pole znika razem ze swoją kropką; gatunek skraca się wielokropkiem -->
+                            <Grid x:Name="MetaLine" Margin="0,4,0,0" HorizontalAlignment="Left">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="MSrc" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Foreground="{StaticResource TkCardMetaBrush}" Effect="{DynamicResource TkListStatusTextEffect}"
+                                           Text="{Binding Library, TargetNullValue='', FallbackValue=''}" />
+                                <TextBlock x:Name="MDot1" Grid.Column="1" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Foreground="{StaticResource TkCardMetaBrush}" Effect="{DynamicResource TkListStatusTextEffect}"
+                                           Text=" · " Visibility="Collapsed" />
+                                <TextBlock x:Name="MGenre" Grid.Column="2" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Foreground="{StaticResource TkCardMetaBrush}" Effect="{DynamicResource TkListStatusTextEffect}"
+                                           TextTrimming="CharacterEllipsis" Text="{Binding Genres[0].Name, TargetNullValue='', FallbackValue=''}" />
+                                <TextBlock x:Name="MDot2" Grid.Column="3" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Foreground="{StaticResource TkCardMetaBrush}" Effect="{DynamicResource TkListStatusTextEffect}"
+                                           Text=" · " Visibility="Collapsed" />
+                                <TextBlock x:Name="MYear" Grid.Column="4" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Foreground="{StaticResource TkCardMetaBrush}" Effect="{DynamicResource TkListStatusTextEffect}"
+                                           Text="{Binding ReleaseYear, TargetNullValue='', FallbackValue=''}" />
+                            </Grid>
+                        </StackPanel>
+                        <Grid Grid.Column="2" VerticalAlignment="Center">
+                            <!-- Ocena: koło 56 → 110, obwódka 3 → 6, poświata przy aktywnej -->
+                            <Grid x:Name="ScoreBox" Width="56" Height="56" Visibility="Collapsed">
+                                <Ellipse x:Name="ScoreGlow" Opacity="0" Stroke="{StaticResource TkCardCyanBrush}"
+                                         StrokeThickness="{Binding StrokeThickness, ElementName=ScoreRing}" Effect="{StaticResource TkCardScoreGlowEffect}" />
+                                <Ellipse x:Name="ScoreRing" StrokeThickness="3" Stroke="{StaticResource TkCardCyanBrush}" />
+                                <TextBlock x:Name="ScoreText" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont20}" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Text="{Binding CommunityScore, TargetNullValue='—', FallbackValue='—'}">
+                                    <TextBlock.LayoutTransform>
+                                        <ScaleTransform ScaleX="1" ScaleY="1" CenterX="{Binding Source={StaticResource TkZeroDouble}}" />
+                                    </TextBlock.LayoutTransform>
+                                </TextBlock>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                    <!-- Blok danych (tylko aktywna karta) -->
+                    <StackPanel x:Name="Data" Grid.Row="1" Margin="0,22,0,0" VerticalAlignment="Top" Visibility="Collapsed" Opacity="0">
+                        <UniformGrid x:Name="Tiles" Rows="1" Margin="-6,0,-6,0">
+                            <!-- Wartość i podpis kafelka w Viewbox (tylko pomniejsza): przy czterech kafelkach i dużym tekście całość się zmniejsza zamiast ucinać się wielokropkiem -->
+                            <Border x:Name="TilePlay" Margin="6,0,6,0" CornerRadius="16" Padding="14,12,14,12" Background="{Binding Background, ElementName=TileBrush}">
+                                <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left"><StackPanel>
+                                    <TextBlock Style="{StaticResource TkPlaytimeText}" FontSize="{DynamicResource TkFont22}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Tag="{Binding Playtime}" />
+                                    <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont15}" Foreground="{StaticResource TkCardMetaBrush}" TextTrimming="CharacterEllipsis" Text="{DynamicResource LOCTimePlayed}" />
+                                </StackPanel></Viewbox>
+                            </Border>
+                            <Border x:Name="TileLast" Margin="6,0,6,0" CornerRadius="16" Padding="14,12,14,12" Background="{Binding Background, ElementName=TileBrush}">
+                                <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left"><StackPanel>
+                                    <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont22}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                               Text="{Binding LastActivity, Converter={StaticResource DateTimeToLastPlayedConverter}, FallbackValue=''}" />
+                                    <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont15}" Foreground="{StaticResource TkCardMetaBrush}" TextTrimming="CharacterEllipsis" Text="{DynamicResource LOCGlassniteStatLast}" />
+                                </StackPanel></Viewbox>
+                            </Border>
+                            <Border x:Name="TileCount" Margin="6,0,6,0" CornerRadius="16" Padding="14,12,14,12" Background="{Binding Background, ElementName=TileBrush}">
+                                <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left"><StackPanel>
+                                    <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont22}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding PlayCount}" />
+                                    <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont15}" Foreground="{StaticResource TkCardMetaBrush}" TextTrimming="CharacterEllipsis" Text="{DynamicResource LOCGlassniteStatLaunches}" />
+                                </StackPanel></Viewbox>
+                            </Border>
+                            <Border x:Name="TileScore" Margin="6,0,6,0" CornerRadius="16" Padding="14,12,14,12" Background="{Binding Background, ElementName=TileBrush}">
+                                <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left"><StackPanel>
+                                    <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont22}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding CommunityScore}" />
+                                    <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont15}" Foreground="{StaticResource TkCardMetaBrush}" TextTrimming="CharacterEllipsis" Text="{DynamicResource LOCGlassniteStatScore}" />
+                                </StackPanel></Viewbox>
+                            </Border>
+                        </UniformGrid>
+                        <!-- Tabelka informacji („Karty ze szczegółami”): dwie kolumny, puste komórki znikają -->
+                        <UniformGrid x:Name="Table" Columns="2" Margin="0,0,-24,-12" Visibility="Collapsed">
+                            <StackPanel x:Name="CellDev" Margin="0,0,24,12">
+                                <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont15}" Foreground="{StaticResource TkCardMetaBrush}" TextTrimming="CharacterEllipsis" Text="{DynamicResource LOCGlassniteInfoDeveloper}" />
+                                <TextBlock x:Name="TvDev" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                           Text="{Binding Developers[0].Name, TargetNullValue='', FallbackValue=''}" />
+                            </StackPanel>
+                            <StackPanel x:Name="CellGenre" Margin="0,0,24,12">
+                                <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont15}" Foreground="{StaticResource TkCardMetaBrush}" TextTrimming="CharacterEllipsis" Text="{DynamicResource LOCGenreLabel}" />
+                                <TextBlock x:Name="TvGenre" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                           Text="{Binding Genres, Converter={StaticResource ListToStringConverter}, ConverterParameter=', ', TargetNullValue='', FallbackValue=''}" />
+                            </StackPanel>
+                            <StackPanel x:Name="CellReleased" Margin="0,0,24,12">
+                                <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont15}" Foreground="{StaticResource TkCardMetaBrush}" TextTrimming="CharacterEllipsis" Text="{DynamicResource LOCGlassniteInfoReleased}" />
+                                <TextBlock x:Name="TvReleased" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                           Text="{Binding ReleaseDate, Converter={StaticResource ReleaseDateToStringConverter}, TargetNullValue='', FallbackValue=''}" />
+                            </StackPanel>
+                            <StackPanel x:Name="CellSize" Margin="0,0,24,12">
+                                <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont15}" Foreground="{StaticResource TkCardMetaBrush}" TextTrimming="CharacterEllipsis" Text="{DynamicResource LOCGlassniteChipSize}" />
+                                <TextBlock x:Name="TvSize" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                           Text="{Binding InstallSize, Converter={StaticResource NullableUlongBytesSizeToStringConverter}, TargetNullValue='', FallbackValue=''}" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <!-- Etykiety: 14 pod poprzednim elementem, odstęp 8, mogą się zawinąć -->
+                        <WrapPanel Margin="0,14,0,-8">
+                            <Border x:Name="ChipInstall" Margin="0,0,8,8" CornerRadius="14" Padding="14,4,14,4" Visibility="Collapsed" Background="{Binding Background, ElementName=ChipBrush}">
+                                <Grid>
+                                    <TextBlock x:Name="CiYes" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont15}" Text="{DynamicResource LOCGlassniteInstalled}" />
+                                    <TextBlock x:Name="CiNo" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont15}" Text="{DynamicResource LOCGlassniteNotInstalled}" Visibility="Collapsed" />
+                                </Grid>
+                            </Border>
+                            <Border x:Name="ChipFav" Margin="0,0,8,8" CornerRadius="14" Padding="14,4,14,4" Visibility="Collapsed" Background="{Binding Background, ElementName=ChipBrush}">
+                                <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont15}" Text="{DynamicResource LOCGlassniteChipFavorite}" />
+                            </Border>
+                            <Border x:Name="ChipStatus" Margin="0,0,8,8" CornerRadius="14" Padding="14,4,14,4" Background="{Binding Background, ElementName=ChipBrush}">
+                                <TextBlock x:Name="CsText" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont15}" TextTrimming="CharacterEllipsis" MaxWidth="260"
+                                           Text="{Binding CompletionStatus.Name, TargetNullValue='', FallbackValue=''}" />
+                            </Border>
+                            <Border x:Name="ChipSize" Margin="0,0,8,8" CornerRadius="14" Padding="14,4,14,4" Visibility="Collapsed" Background="{Binding Background, ElementName=ChipBrush}">
+                                <TextBlock Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont15}">
+                                    <TextBlock.Text>
+                                        <MultiBinding StringFormat="{}{0} {1}" FallbackValue="">
+                                            <Binding Path="Resources[LOCGlassniteChipSize]" Source="{x:Static Application.Current}" />
+                                            <Binding Path="InstallSize" Converter="{StaticResource NullableUlongBytesSizeToStringConverter}" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                            </Border>
+                            <Border x:Name="ChipDev" Margin="0,0,8,8" CornerRadius="14" Padding="14,4,14,4" Background="{Binding Background, ElementName=ChipBrush}">
+                                <TextBlock x:Name="CdText" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont15}" TextTrimming="CharacterEllipsis" MaxWidth="260"
+                                           Text="{Binding Developers[0].Name, TargetNullValue='', FallbackValue=''}" />
+                            </Border>
+                        </WrapPanel>
+                    </StackPanel>
+                    <!-- Karty z tłem (Banner): jedna cienka pigułka na dole: czas gry · producent · platforma, wyśrodkowane; odstęp 22 od dołu i boków karty -->
+                    <Border x:Name="Summary" Grid.Row="1" Margin="0,0,0,6" VerticalAlignment="Bottom" CornerRadius="22" Padding="18,10,18,10"
+                            Visibility="Collapsed" Opacity="{Binding Opacity, ElementName=Data}" Background="{Binding Background, ElementName=TileBrush}">
+                        <Grid HorizontalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource TkPlaytimeText}" FontSize="{DynamicResource TkFont19}" Foreground="{StaticResource TkCardMetaBrush}" Effect="{DynamicResource TkListStatusTextEffect}" Tag="{Binding Playtime}" />
+                            <TextBlock x:Name="SumDot1" Grid.Column="1" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Foreground="{StaticResource TkCardMetaBrush}" Effect="{DynamicResource TkListStatusTextEffect}" Text=" · " />
+                            <TextBlock x:Name="SumDev" Grid.Column="2" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Foreground="{StaticResource TkCardMetaBrush}" Effect="{DynamicResource TkListStatusTextEffect}" TextTrimming="CharacterEllipsis" Text="{Binding Developers[0].Name, TargetNullValue='', FallbackValue=''}" />
+                            <TextBlock x:Name="SumDot2" Grid.Column="3" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Foreground="{StaticResource TkCardMetaBrush}" Effect="{DynamicResource TkListStatusTextEffect}" Text=" · " />
+                            <TextBlock x:Name="SumPlat" Grid.Column="4" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont19}" Foreground="{StaticResource TkCardMetaBrush}" Effect="{DynamicResource TkListStatusTextEffect}" Text="{Binding Platforms[0].Name, TargetNullValue='', FallbackValue=''}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+            <Border Height="16" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <!-- Dane -->
+            <DataTrigger Binding="{Binding IconObjectCached}" Value="{x:Null}">
+                <Setter TargetName="IconFallback" Property="Visibility" Value="Visible" />
+                <Setter TargetName="IconImage" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsInstalled}" Value="True">
+                <Setter TargetName="ChipSize" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsInstalled}" Value="False">
+                <Setter TargetName="CiYes" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="CiNo" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding InstallSize}" Value="{x:Null}">
+                <Setter TargetName="ChipSize" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Favorite}" Value="True">
+                <Setter TargetName="ChipFav" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Playtime}" Value="0">
+                <Setter TargetName="TilePlay" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding LastActivity}" Value="{x:Null}">
+                <Setter TargetName="TileLast" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding PlayCount}" Value="0">
+                <Setter TargetName="TileCount" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding CommunityScore}" Value="{x:Null}">
+                <Setter TargetName="TileScore" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <Trigger SourceName="MSrc" Property="Text" Value="">
+                <Setter TargetName="MSrc" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger SourceName="MGenre" Property="Text" Value="">
+                <Setter TargetName="MGenre" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger SourceName="MYear" Property="Text" Value="">
+                <Setter TargetName="MYear" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <!-- Kropka 1 (źródło · gatunek): oba są. Kropka 2 (… · rok): rok jest i coś przed nim. -->
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition SourceName="MSrc" Property="Visibility" Value="Visible" />
+                    <Condition SourceName="MGenre" Property="Visibility" Value="Visible" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="MDot1" Property="Visibility" Value="Visible" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition SourceName="MSrc" Property="Visibility" Value="Visible" />
+                    <Condition SourceName="MYear" Property="Visibility" Value="Visible" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="MDot2" Property="Visibility" Value="Visible" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition SourceName="MGenre" Property="Visibility" Value="Visible" />
+                    <Condition SourceName="MYear" Property="Visibility" Value="Visible" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="MDot2" Property="Visibility" Value="Visible" />
+            </MultiTrigger>
+            <Trigger SourceName="CsText" Property="Text" Value="">
+                <Setter TargetName="ChipStatus" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger SourceName="CdText" Property="Text" Value="">
+                <Setter TargetName="ChipDev" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger SourceName="TvDev" Property="Text" Value="">
+                <Setter TargetName="CellDev" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger SourceName="TvGenre" Property="Text" Value="">
+                <Setter TargetName="CellGenre" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger SourceName="TvReleased" Property="Text" Value="">
+                <Setter TargetName="CellReleased" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger SourceName="TvSize" Property="Text" Value="">
+                <Setter TargetName="CellSize" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <!-- Warianty -->
+            <Trigger SourceName="Card" Property="Tag" Value="Banner">
+                <Setter TargetName="BannerSrc" Property="Source" Value="{Binding DisplayBackgroundImage, Converter={StaticResource ImageStringToImageConverter}}" />
+                <Setter TargetName="Banner" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Sheen" Property="Background" Value="{StaticResource TkCardSheenRightBrush}" />
+                <Setter TargetName="Bg" Property="Background" Value="{StaticResource TkBlack10Brush}" />
+                <Setter TargetName="BgActive" Property="Background" Value="{StaticResource TkBlack10Brush}" />
+                <Setter TargetName="BgActive" Property="BorderBrush" Value="{StaticResource TkWhiteBrush}" />
+                <Setter TargetName="BgActive" Property="BorderThickness" Value="3" />
+                <Setter TargetName="TileBrush" Property="Background" Value="{StaticResource TkBannerTileBrush}" />
+                <Setter TargetName="ChipBrush" Property="Background" Value="{StaticResource TkBannerChipBrush}" />
+            </Trigger>
+            <Trigger SourceName="Card" Property="Tag" Value="Score">
+                <Setter TargetName="Tiles" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="Table" Property="Visibility" Value="Visible" />
+                <Setter TargetName="ChipInstall" Property="Visibility" Value="Visible" />
+                <Setter TargetName="ChipSize" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="ChipDev" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="BgActive" Property="Background" Value="{StaticResource TkBlack48Brush}" />
+                <Setter TargetName="Sheen" Property="Background" Value="{StaticResource TkCardSheenRightBrush}" />
+                <Setter TargetName="BgActive" Property="BorderBrush" Value="{StaticResource TkCardCyanBrush}" />
+            </Trigger>
+            <!-- Aktywna karta -->
+            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                <Setter TargetName="Content" Property="Margin" Value="22,26,22,16" />
+                <Setter TargetName="Data" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Name" Property="FontWeight" Value="SemiBold" />
+                <Setter TargetName="Name" Property="TextWrapping" Value="Wrap" />
+                <Setter TargetName="IconFallback" Property="CornerRadius" Value="26" />
+                <Setter TargetName="IconImage" Property="CornerRadius" Value="26" />
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Card" Storyboard.TargetProperty="Height" To="394" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Width" To="150" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Height" To="150" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Name" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleX)" To="1.18" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Name" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleY)" To="1.18" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Bg" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="BgActive" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Banner" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Data" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="ScoreBox" Storyboard.TargetProperty="Width" To="110" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="ScoreBox" Storyboard.TargetProperty="Height" To="110" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="ScoreRing" Storyboard.TargetProperty="StrokeThickness" To="6" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="ScoreGlow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="ScoreText" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleX)" To="1.9" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="ScoreText" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleY)" To="1.9" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
+                <DataTrigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Card" Storyboard.TargetProperty="Height" To="140" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Width" To="84" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IconBox" Storyboard.TargetProperty="Height" To="84" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Name" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Name" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Bg" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="BgActive" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Banner" Storyboard.TargetProperty="Opacity" To="0.45" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="Data" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+                            <DoubleAnimation Storyboard.TargetName="ScoreBox" Storyboard.TargetProperty="Width" To="56" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="ScoreBox" Storyboard.TargetProperty="Height" To="56" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="ScoreRing" Storyboard.TargetProperty="StrokeThickness" To="3" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="ScoreGlow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+                            <DoubleAnimation Storyboard.TargetName="ScoreText" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="ScoreText" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.ExitActions>
+            </DataTrigger>
+            <!-- Blask aktywnej karty: stałe, nieco mocniejsze odbicie ukośne (bez animacji). Tylko gdy warstwa blasku jest widoczna. -->
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True" />
+                    <Condition Binding="{Binding Visibility, ElementName=Shine}" Value="Visible" />
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="Sheen" Property="Opacity" Value="0.75" />
+            </MultiDataTrigger>
+            <Trigger SourceName="SumDev" Property="Text" Value="">
+                <Setter TargetName="SumDev" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="SumDot1" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger SourceName="SumPlat" Property="Text" Value="">
+                <Setter TargetName="SumPlat" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="SumDot2" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <!-- Karty z tłem, aktywna karta: tytuł i podtytuł wyśrodkowane, zamiast kafelków i etykiet jedna pigułka na dole -->
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True" />
+                    <Condition Binding="{Binding Tag, ElementName=Card}" Value="Banner" />
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="Data" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="Summary" Property="Visibility" Value="Visible" />
+                <Setter TargetName="TitleBlock" Property="HorizontalAlignment" Value="Center" />
+                <Setter TargetName="Name" Property="TextAlignment" Value="Center" />
+                <Setter TargetName="MetaLine" Property="HorizontalAlignment" Value="Center" />
+            </MultiDataTrigger>
+            <!-- Karty ze szczegółami, aktywna karta: pod tytułem tylko biblioteka (gatunek i rok są niżej w tabeli) -->
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True" />
+                    <Condition Binding="{Binding Tag, ElementName=Card}" Value="Score" />
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="MDot1" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="MGenre" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="MDot2" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="MYear" Property="Visibility" Value="Collapsed" />
+            </MultiDataTrigger>
+            <!-- Aktywna karta, gdy lista nie ma fokusu (fokus logiczny, jak w pozostałych wariantach): obwódka przygasa -->
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True" />
+                    <Condition Binding="{Binding IsFocused, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="False" />
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="BgActive" Property="BorderBrush" Value="{StaticResource TkWhite34Brush}" />
+            </MultiDataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- ===== Wiersz listy gier: wybór wariantu (opcja Theme Options „Wygląd listy gier”) =====
+         Używają go ListGameItemTemplate (Playnite) i podgląd offline. Tag niesie TkListVariant (DynamicResource),
+         wyzwalacz podmienia szablon treści, więc zmiana opcji działa na żywo. Bez dodatku: TkGameRowTemplate. -->
+    <DataTemplate x:Key="TkGameRowAnyTemplate">
+        <ContentPresenter x:Name="Variant" Content="{Binding}" ContentTemplate="{StaticResource TkGameRowTemplate}"
+                          Tag="{DynamicResource TkListVariant}" />
+        <DataTemplate.Triggers>
+            <Trigger SourceName="Variant" Property="Tag" Value="Zoom">
+                <Setter TargetName="Variant" Property="ContentTemplate" Value="{StaticResource TkGameRowZoomTemplate}" />
+            </Trigger>
+            <Trigger SourceName="Variant" Property="Tag" Value="Pills">
+                <Setter TargetName="Variant" Property="ContentTemplate" Value="{StaticResource TkGameRowPillsTemplate}" />
+            </Trigger>
+            <Trigger SourceName="Variant" Property="Tag" Value="BannerBg">
+                <Setter TargetName="Variant" Property="ContentTemplate" Value="{StaticResource TkGameRowBannerBgTemplate}" />
+            </Trigger>
+            <Trigger SourceName="Variant" Property="Tag" Value="Banner">
+                <Setter TargetName="Variant" Property="ContentTemplate" Value="{StaticResource TkGameRowCardTemplate}" />
+            </Trigger>
+            <Trigger SourceName="Variant" Property="Tag" Value="Score">
+                <Setter TargetName="Variant" Property="ContentTemplate" Value="{StaticResource TkGameRowCardTemplate}" />
+            </Trigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- ===== Środkowa karta: część wspólna ekranu głównego i szczegółów (treść = gra) =====
+         Okładka w polu 360×470 wyrównana do dołu (promień 18, cień), bez okładki prostokąt 330×470
+         z tłem zastępczym i nazwą gry. Pod okładką podtytuł „Producent · Rok” i linia (bez tytułu). -->
+    <DataTemplate x:Key="TkCenterCardTop">
+        <StackPanel>
+            <Grid Width="360" Height="470" HorizontalAlignment="Center">
+                <Grid x:Name="CoverBox" VerticalAlignment="Bottom" HorizontalAlignment="Center">
+                    <!-- Gotowy obraz okładki z cieniem (cień 50 liczony raz, a nie w każdej klatce przenikania karty) -->
+                    <Grid.CacheMode><BitmapCache EnableClearType="False" SnapsToDevicePixels="False" /></Grid.CacheMode>
+                    <!-- Niewidoczny obraz wyznacza rozmiar (proporcje okładki); obraz rysuje pędzel z zaokrągleniem -->
+                    <Image x:Name="CoverSizer" Source="{Binding CoverImageObject}" Opacity="0"
+                           MaxWidth="360" MaxHeight="470" Stretch="Uniform" />
+                    <Border CornerRadius="18" Effect="{StaticResource TkCoverShadowEffect}">
+                        <Border.Background>
+                            <ImageBrush ImageSource="{Binding Source, ElementName=CoverSizer}" Stretch="Fill" />
+                        </Border.Background>
+                    </Border>
+                </Grid>
+                <Grid x:Name="CoverFallback" Width="330" Height="470" VerticalAlignment="Bottom" Visibility="Collapsed">
+                    <Border CornerRadius="18" Background="{DynamicResource TkFallbackRadialBrush}" Effect="{StaticResource TkCoverShadowEffect}" />
+                    <Border CornerRadius="18" Background="{StaticResource TkFallbackDotsBrush}" />
+                    <TextBlock Text="{Binding DisplayName}" Style="{StaticResource TkCardText}" FontSize="{DynamicResource TkFont34}" FontWeight="SemiBold"
+                               TextWrapping="Wrap" TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                               Margin="28" VerticalAlignment="Center" />
+                </Grid>
+            </Grid>
+            <!-- Tytuł gry pod okładką tylko na ekranie głównym (ContentControl z Tag="Title"; w szczegółach go nie ma).
+                 32 Light (grubość jak statystyki „czas gry / ocena”, 2 pkt większy), kolor tekstu z kryciem 82%:
+                 jaśniejszy niż TextMuted, ale nie w pełni biały; krycie zamiast nowego koloru, więc działa w każdej palecie.
+                 Maks. 2 linie (decyzja Adriana 29.11.2026; wcześniej 30 zwykła grubość TextMuted, jeszcze wcześniej 40 Semibold). -->
+            <TextBlock x:Name="Title" Text="{Binding DisplayName}" Style="{StaticResource TkCardText}" Opacity="0.82" Margin="0,28,0,0"
+                       FontSize="{DynamicResource TkFont32}" FontWeight="Light" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                       LineHeight="38" LineStackingStrategy="BlockLineHeight" MaxHeight="76" Visibility="Collapsed" />
+            <StackPanel x:Name="Subtitle" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,30,0,0">
+                <TextBlock x:Name="Developer" Style="{StaticResource TkCardTextMuted}" MaxWidth="380"
+                           Text="{Binding Developers[0].Name, FallbackValue=''}" />
+                <TextBlock x:Name="SubtitleDot" Style="{StaticResource TkCardTextMuted}" Text=" · " />
+                <TextBlock x:Name="Year" Style="{StaticResource TkCardTextMuted}" Text="{Binding ReleaseYear}" />
+            </StackPanel>
+            <Border Height="2" Background="{DynamicResource TkLineBrush}" Margin="0,26,0,22" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Source, ElementName=CoverSizer}" Value="{x:Null}">
+                <Setter TargetName="CoverBox" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="CoverFallback" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Developers.Count, FallbackValue=0}" Value="0">
+                <Setter TargetName="Developer" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="SubtitleDot" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding ReleaseYear}" Value="{x:Null}">
+                <Setter TargetName="Year" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="SubtitleDot" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContentControl}}" Value="Title">
+                <Setter TargetName="Title" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Subtitle" Property="Margin" Value="0,6,0,0" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- ===== Skrócony pasek HLTB (ekran główny) =====
+         Content = nazwa progu, Tag = czas progu w sekundach (z HowLongToBeat), czas gry z SelectedGame.Playtime.
+         Tekst 17: po lewej „<próg> · ok. <czas>”, po prawej „<czas gry> / <czas progu>”; pasek 9 pod tekstem.
+         Gdy dodatek nie podaje wybranego progu (Tag brak albo 0), pasek znika (03.12.2026; wcześniej „ok. 0m” i pełny pasek).
+         Ukrywa treść szablonu, bo Visibility samego elementu ustawia opcja Theme Options. -->
+    <Style x:Key="TkHltbThinBar" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <StackPanel x:Name="Root">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <!-- Cały napis jednym krojem i kolorem (TextMuted, zwykła grubość), także nazwa progu
+                                 (decyzja Adriana 29.11.2026; wcześniej nazwa progu pogrubiona i jaśniejsza) -->
+                            <TextBlock Style="{StaticResource TkCardTextMuted}" FontSize="{DynamicResource TkFont17}">
+                                <Run Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" /><Run
+                                     Text=" · " /><Run
+                                     Text="{DynamicResource LOCGlassniteAbout}" /><Run
+                                     Text=" " /><Run Style="{StaticResource TkPlaytimeRun}"
+                                     Tag="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
+                            </TextBlock>
+                            <TextBlock Grid.Column="1" Style="{StaticResource TkCardTextMuted}" FontSize="{DynamicResource TkFont17}" Margin="12,0,0,0">
+                                <Run Style="{StaticResource TkPlaytimeRun}" Tag="{Binding SelectedGame.Playtime}" /><Run
+                                     Text=" / " /><Run Style="{StaticResource TkPlaytimeRun}"
+                                     Tag="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
+                            </TextBlock>
+                        </Grid>
+                        <ProgressBar Style="{StaticResource TkThinBar}" Margin="0,9,0,0"
+                                     Maximum="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay, Converter={StaticResource MathConverter}, ConverterParameter='x', FallbackValue={StaticResource TkOneDouble}, TargetNullValue={StaticResource TkOneDouble}}"
+                                     Value="{Binding SelectedGame.Playtime, Mode=OneWay, Converter={StaticResource MathConverter}, ConverterParameter='x', FallbackValue={StaticResource TkZeroDouble}, TargetNullValue={StaticResource TkZeroDouble}}" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="{x:Null}">
+                            <Setter TargetName="Root" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <DataTrigger Value="False">
+                            <DataTrigger.Binding>
+                                <Binding Path="Tag" RelativeSource="{RelativeSource Self}" Converter="{StaticResource MathConverter}"
+                                         ConverterParameter="x &gt; 0" FallbackValue="False" />
+                            </DataTrigger.Binding>
+                            <Setter TargetName="Root" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== Symbole PlayStation w stylu motywu (legenda pada) =====
+         Playnite zawsze bierze symbole PlayStation z motywu Default (czcionka), więc legenda Glassnite
+         rysuje własne, gdy w ustawieniach wybrano symbole PlayStation. Kolor z otoczenia (ContentPresenter). -->
+    <DataTemplate x:Key="TkPsCross">
+        <Viewbox>
+            <Grid Width="34" Height="34">
+                <Ellipse Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" StrokeThickness="2" />
+                <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+        </Viewbox>
+    </DataTemplate>
+    <DataTemplate x:Key="TkPsCircle">
+        <Viewbox>
+            <Grid Width="34" Height="34">
+                <Ellipse Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" StrokeThickness="2" />
+                <Ellipse Width="12" Height="12" Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" StrokeThickness="1.8" />
+            </Grid>
+        </Viewbox>
+    </DataTemplate>
+    <DataTemplate x:Key="TkPsSquare">
+        <Viewbox>
+            <Grid Width="34" Height="34">
+                <Ellipse Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" StrokeThickness="2" />
+                <Rectangle Width="11" Height="11" Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" StrokeThickness="1.8" />
+            </Grid>
+        </Viewbox>
+    </DataTemplate>
+    <DataTemplate x:Key="TkPsTriangle">
+        <Viewbox>
+            <Grid Width="34" Height="34">
+                <Ellipse Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" StrokeThickness="2" />
+                <Path Data="M6,0 L12,10.5 L0,10.5 Z" Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+        </Viewbox>
+    </DataTemplate>
+    <DataTemplate x:Key="TkPsL1">
+        <Viewbox>
+            <Border Width="34" Height="34" CornerRadius="9" BorderThickness="2" BorderBrush="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
+                    <TextBlock Text="L1" FontFamily="Segoe UI" FontSize="{DynamicResource TkFont14}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,1" Foreground="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" />
+            </Border>
+        </Viewbox>
+    </DataTemplate>
+    <DataTemplate x:Key="TkPsR1">
+        <Viewbox>
+            <Border Width="34" Height="34" CornerRadius="9" BorderThickness="2" BorderBrush="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
+                    <TextBlock Text="R1" FontFamily="Segoe UI" FontSize="{DynamicResource TkFont14}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,1" Foreground="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" />
+            </Border>
+        </Viewbox>
+    </DataTemplate>
+    <DataTemplate x:Key="TkPsOptions">
+        <Viewbox>
+            <Grid Width="34" Height="34">
+                <Ellipse Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" StrokeThickness="2" />
+                <Path Data="M0,0 H12 M0,4.5 H12 M0,9 H12" Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+        </Viewbox>
+    </DataTemplate>
+    <DataTemplate x:Key="TkPsShare">
+        <Viewbox>
+            <Grid Width="34" Height="34">
+                <Ellipse Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" StrokeThickness="2" />
+                <Path Data="M6,8 V0.5 M3,3.5 L6,0.5 L9,3.5 M1,6 V11.5 H11 V6" Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+        </Viewbox>
+    </DataTemplate>
+    <DataTemplate x:Key="TkPsR3">
+        <Viewbox>
+            <Grid Width="34" Height="34">
+                <Ellipse Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" StrokeThickness="2" />
+                <TextBlock Text="R3" FontFamily="Segoe UI" FontSize="{DynamicResource TkFont12}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,1" Foreground="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" />
+            </Grid>
+        </Viewbox>
+    </DataTemplate>
+
+    <!-- ===== Karta: ramka (promień 28, ramka 2 w LineColor) ===== -->
+    <Style x:Key="TkCardFrame" TargetType="Border">
+        <Setter Property="CornerRadius" Value="28" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TkLineBrush}" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
+    <!-- ===== Galeria zrzutów ekranu (dodatek Screenshot Utilities, HerrKnarz, np. z dostawcą Steam) =====
+         Własny wygląd motywu, bez kontrolek dodatku: lista zrzutów to ItemsSource (kolekcja obiektów Screenshot
+         z PluginSettings CurrentScreenshotGroups[n].Screenshots), obraz to DisplayThumbnail zaznaczonego zrzutu
+         (miniatura: ze Steam 600×338, więc dekodowanie jest tanie; pełnych obrazów 1920×1080 galeria nie wczytuje).
+         Galeria wypełnia miejsce, które dostanie: obraz przycięty do proporcji miejsca, promień 16, krycie TkMediaOpacity
+         jak ikony osiągnięć; przy fokusie odkrywa się do pełnego krycia (600 ms) razem z białą ramką (160 ms).
+         Pad: fokus stoi na zaznaczonym zrzucie (elemencie listy), góra / dół zmieniają zrzut, lewo / prawo wychodzą z galerii.
+         Kropki pozycji pionowo z prawej w ciemnej pigułce z obwódką (kierunek zgodny ze strzałkami).
+         Zaznaczenie pierwszego zrzutu po każdej zmianie listy ustawia widok (Interaction na samej liście).
+         A / kliknięcie powiększa zrzut na cały ekran (DShotZoom w Views\GameDetails.xaml). -->
+    <!-- Kropka pozycji zrzutu (element listy): 8×8, zaznaczona wydłużona do 22 i biała -->
+    <Style x:Key="TkScreenshotDotItem" TargetType="ListBoxItem">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <!-- Znacznik zrzutu: warunek „fokus w galerii” sprawdza fokus logiczny okna ((FocusManager.FocusedElement).Tag),
+             a nie IsKeyboardFocusWithin, bo otwarte okno Playnite zabiera fokus klawiatury (Wiedza, ANALIZA punkt 92) -->
+        <Setter Property="Tag" Value="TkShotItem" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Dot" Width="8" Height="8" CornerRadius="4" Margin="0,3,0,3"
+                            Background="{StaticResource TkWhite34Brush}" />
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Dot" Property="Height" Value="22" />
+                            <Setter TargetName="Dot" Property="Background" Value="{DynamicResource TkFocusFillBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Same kropki (bez fokusu i myszy), np. przy powiększonym zrzucie: zaznaczenie podaje wiązanie SelectedIndex -->
+    <Style x:Key="TkScreenshotsDots" TargetType="ListBox">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="IsSynchronizedWithCurrentItem" Value="False" />
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource TkScreenshotDotItem}">
+                    <Setter Property="Focusable" Value="False" />
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBox">
+                    <Border Padding="8,10,8,10" CornerRadius="12" Background="{StaticResource TkBlack30Brush}"
+                            BorderThickness="1" BorderBrush="{DynamicResource TkLineBrush}" ClipToBounds="True">
+                        <ItemsPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="TkScreenshotsGallery" TargetType="ListBox">
+        <Setter Property="IsSynchronizedWithCurrentItem" Value="False" />
+        <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Once" />
+        <!-- Fokus nie na liście, tylko od razu na zaznaczonym zrzucie: lista z fokusem na sobie nie reagowała na strzałki (test 03.12.2026) -->
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate><StackPanel Orientation="Vertical" /></ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemContainerStyle" Value="{StaticResource TkScreenshotDotItem}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBox">
+                    <Grid Background="Transparent">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <!-- Nagłówek jak „Opis” i pozycja „3 / 12” -->
+                        <DockPanel Margin="0,0,0,16">
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource TkCardTextMuted}" FontSize="{DynamicResource TkFont18}" VerticalAlignment="Center">
+                                <TextBlock.Text>
+                                    <MultiBinding StringFormat="{}{0} / {1}" FallbackValue="">
+                                        <Binding Path="SelectedIndex" RelativeSource="{RelativeSource TemplatedParent}" Converter="{StaticResource MathConverter}" ConverterParameter="x + 1" FallbackValue="{StaticResource TkOneDouble}" />
+                                        <Binding Path="Items.Count" RelativeSource="{RelativeSource TemplatedParent}" FallbackValue="0" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock Text="{DynamicResource LOCGlassniteScreenshots}" Style="{StaticResource TkHeaderText}" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                        <Grid Grid.Row="1">
+                            <!-- Fokus: biała ramka 2 z poświatą, 6 poza obrazem (promień 22) -->
+                            <Border x:Name="Ring" Margin="-6" CornerRadius="22" BorderThickness="2" Opacity="0"
+                                    BorderBrush="{DynamicResource TkFocusFillBrush}" Effect="{DynamicResource TkFocusGlowEffect}" />
+                            <!-- Obraz: krycie całej grupy TkMediaOpacity (jak ikony osiągnięć), przy fokusie pełne -->
+                            <Grid x:Name="Shots" Opacity="{DynamicResource TkMediaOpacity}">
+                                <Border CornerRadius="16" Background="{StaticResource TkBlack30Brush}" />
+                                <!-- Nowy zrzut narasta od 35% w 280 ms po zmianie zaznaczenia (krycie z ScrollViewer.PanningRatio listy) -->
+                                <Border CornerRadius="16" Opacity="{Binding (ScrollViewer.PanningRatio), RelativeSource={RelativeSource TemplatedParent}}">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="{Binding SelectedItem.DisplayThumbnail, RelativeSource={RelativeSource TemplatedParent}}"
+                                                    Stretch="UniformToFill" />
+                                    </Border.Background>
+                                </Border>
+                            </Grid>
+                            <Border CornerRadius="16" BorderThickness="2" BorderBrush="{DynamicResource TkLineBrush}" />
+                            <!-- Kropki (elementy listy) pionowo w ciemnej pigułce z obwódką z prawej; przy wielu zrzutach pigułka
+                                 nie wychodzi poza obraz, kropki przewijają się za zaznaczeniem -->
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,14,14,14"
+                                    Padding="8,10,8,10" CornerRadius="12" Background="{StaticResource TkBlack30Brush}"
+                                    BorderThickness="1" BorderBrush="{DynamicResource TkLineBrush}">
+                                <!-- ScrollViewer z CanContentScroll: dopiero z nim lista sama obsługuje góra / dół. Paski ukryte, bez fokusu. -->
+                                <ScrollViewer Focusable="False" CanContentScroll="True"
+                                              HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+                                    <ItemsPresenter />
+                                </ScrollViewer>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!-- Animacja na samej liście (ScrollViewer.PanningRatio, nieużywana tu wartość 0–1): SelectionChanged przychodzi
+                             już przy wczytaniu, zanim szablon ma elementy, a TargetName wywracał widok. Nie Binding.TargetUpdated:
+                             to zdarzenie wędruje w górę i odpalało animacje zmiany gry w szczegółach. -->
+                        <EventTrigger RoutedEvent="Selector.SelectionChanged">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="(ScrollViewer.PanningRatio)" From="0.35" To="1" Duration="0:0:0.28">
+                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                        <DataTrigger Binding="{Binding (FocusManager.FocusedElement).Tag, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue={x:Null}}" Value="TkShotItem">
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16" />
+                                        <DoubleAnimation Storyboard.TargetName="Shots" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.6">
+                                            <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
+                                        <!-- Bez To: wraca do wartości z zasobu TkMediaOpacity -->
+                                        <DoubleAnimation Storyboard.TargetName="Shots" Storyboard.TargetProperty="Opacity" Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

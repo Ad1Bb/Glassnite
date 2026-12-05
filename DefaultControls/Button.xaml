@@ -1,0 +1,31 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Glassnite: przycisk w oknach Playnite (menu, komunikaty, ustawienia, klawiatura, filtry).
+         Pigułka bez tła; fokus: wypełnienie FocusFill i tekst FocusText (szablon TkWindowButtonTemplate
+         z Constants.xaml, bez efektów GPU). Przyciski ekranu głównego i szczegółów mają własne style Tk*. -->
+    <Style TargetType="Button">
+        <Style.Resources>
+            <CornerRadius x:Key="TkButtonRadius">24</CornerRadius>
+        </Style.Resources>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Foreground" Value="{DynamicResource TkTextBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="SnapsToDevicePixels" Value="False" />
+        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="Padding" Value="20,6,20,6" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FontFamily" Value="{DynamicResource TkFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TkFont22}" />
+        <Setter Property="Template" Value="{DynamicResource TkWindowButtonTemplate}" />
+        <!-- Bez zmiany Panel.ZIndex przy fokusie: zmiana kolejności rysowania w panelu przy fokusie
+             (także przy kliknięciu) psuła wybieranie pozycji w menu (test Adriana 26.11.2026). -->
+    </Style>
+    <Style TargetType="ButtonEx" BasedOn="{StaticResource {x:Type Button}}">
+    </Style>
+    <Style x:Key="LoadMoreButton" BasedOn="{StaticResource {x:Type Button}}" TargetType="ButtonEx">
+        <Setter Property="Margin" Value="0,0,0,5" />
+    </Style>
+</ResourceDictionary>

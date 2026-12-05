@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Glassnite · preset Theme Options: lista gier na ekranie głównym w wariancie kart „Baner”
+         (TkGameRowCardTemplate w Constants.xaml). Wczytywany tylko przez dodatek Theme Options;
+         wartości domyślne kluczy są w Constants.xaml. -->
+    <sys:String x:Key="TkListVariant">Banner</sys:String>
+    <!-- Tryb trzech kart: krok listy 156 (karta 140 + odstęp 16) jako wartość ujemna (opis przy TkListEndBig w Constants.xaml) -->
+    <sys:Double x:Key="TkListEndBig">-156</sys:Double>
+    <sys:Double x:Key="TkListMaxHeight">706</sys:Double>
+    <sys:Double x:Key="TkListFade">0</sys:Double>
+    <Visibility x:Key="TkListShineVisibility">Visible</Visibility>
+</ResourceDictionary>

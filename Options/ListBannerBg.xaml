@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Glassnite · preset Theme Options: lista gier w wariancie „Baner z tłem gry” (TkGameRowBannerBgTemplate w Constants.xaml).
+         Wysokości razem z odstępem 10: zaznaczony 210 + 10, zwykły 96 + 10 (opis przy TkListEndBig w Constants.xaml). -->
+    <sys:String x:Key="TkListVariant">BannerBg</sys:String>
+    <sys:Double x:Key="TkListEndBig">220</sys:Double>
+    <sys:Double x:Key="TkListEndSmall">106</sys:Double>
+</ResourceDictionary>

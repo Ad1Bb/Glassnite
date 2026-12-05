@@ -1,0 +1,23 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Glassnite · „Wielkość tekstu → Duża”: wszystkie wielkości tekstu z Constants.xaml razy ok. 1,15 -->
+    <sys:Double x:Key="TkFont12">14</sys:Double>
+    <sys:Double x:Key="TkFont14">16</sys:Double>
+    <sys:Double x:Key="TkFont15">17</sys:Double>
+    <sys:Double x:Key="TkFont16">18</sys:Double>
+    <sys:Double x:Key="TkFont17">20</sys:Double>
+    <sys:Double x:Key="TkFont18">21</sys:Double>
+    <sys:Double x:Key="TkFont19">22</sys:Double>
+    <sys:Double x:Key="TkFont20">23</sys:Double>
+    <sys:Double x:Key="TkFont21">24</sys:Double>
+    <sys:Double x:Key="TkFont22">25</sys:Double>
+    <sys:Double x:Key="TkFont24">28</sys:Double>
+    <sys:Double x:Key="TkFont26">30</sys:Double>
+    <sys:Double x:Key="TkFont28">32</sys:Double>
+    <sys:Double x:Key="TkFont30">34</sys:Double>
+    <sys:Double x:Key="TkFont32">37</sys:Double>
+    <sys:Double x:Key="TkFont34">39</sys:Double>
+    <sys:Double x:Key="TkFont36">41</sys:Double>
+    <sys:Double x:Key="TkFont44">51</sys:Double>
+</ResourceDictionary>

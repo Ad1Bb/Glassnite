@@ -1,0 +1,11 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Glassnite · preset Theme Options: lista gier na ekranie głównym w wariancie „Powiększony wiersz”
+         (TkGameRowZoomTemplate w Constants.xaml). Wczytywany tylko przez dodatek Theme Options;
+         wartość domyślna klucza jest w Constants.xaml. -->
+    <sys:String x:Key="TkListVariant">Zoom</sys:String>
+    <!-- Zaznaczony / zwykły wiersz z odstępem (opis przy TkListEndBig w Constants.xaml) -->
+    <sys:Double x:Key="TkListEndBig">200</sys:Double>
+    <sys:Double x:Key="TkListEndSmall">104</sys:Double>
+</ResourceDictionary>

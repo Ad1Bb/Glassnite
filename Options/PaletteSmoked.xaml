@@ -1,0 +1,87 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Glassnite · preset Theme Options: stopień szkła. Wczytywany tylko przez dodatek Theme Options. -->
+    <!-- Paleta: Przydymione szkło (wygenerowane przez narzedzia\palettes.ps1, nie edytować ręcznie) -->
+    <Color x:Key="TkBackgroundColor">#FF101010</Color>
+    <Color x:Key="TkTextColor">#FFFFFFFF</Color>
+    <Color x:Key="TkTextMutedColor">#FFD6D6D6</Color>
+    <Color x:Key="TkAccentColor">#FFFFFFFF</Color>
+    <Color x:Key="TkOnAccentColor">#FF111111</Color>
+    <Color x:Key="TkFocusFillColor">#FFFFFFFF</Color>
+    <Color x:Key="TkFocusTextColor">#FF121212</Color>
+    <Color x:Key="TkFocusGlowColor">#73FFFFFF</Color>
+    <Color x:Key="TkGlassTintColor">#57000000</Color>
+    <Color x:Key="TkGlassStrongColor">#B0000000</Color>
+    <Color x:Key="TkLineColor">#2DFFFFFF</Color>
+    <Color x:Key="TkLegendGlassColor">#52000000</Color>
+    <Color x:Key="TkOverlayColor">#A2000000</Color>
+    <Color x:Key="TkErrorColor">#FFFF6B6B</Color>
+    <Color x:Key="TkFallbackAColor">#FF212122</Color>
+    <Color x:Key="TkFallbackBColor">#FF434345</Color>
+    <SolidColorBrush x:Key="TkBackgroundBrush" Color="#FF101010" />
+    <SolidColorBrush x:Key="TkTextBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="TkTextMutedBrush" Color="#FFD6D6D6" />
+    <SolidColorBrush x:Key="TkAccentBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="TkOnAccentBrush" Color="#FF111111" />
+    <SolidColorBrush x:Key="TkFocusFillBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="TkFocusTextBrush" Color="#FF121212" />
+    <SolidColorBrush x:Key="TkFocusGlowBrush" Color="#73FFFFFF" />
+    <SolidColorBrush x:Key="TkGlassTintBrush" Color="#57000000" />
+    <SolidColorBrush x:Key="TkGlassStrongBrush" Color="#B0000000" />
+    <SolidColorBrush x:Key="TkLineBrush" Color="#2DFFFFFF" />
+    <SolidColorBrush x:Key="TkLegendGlassBrush" Color="#52000000" />
+    <SolidColorBrush x:Key="TkOverlayBrush" Color="#A2000000" />
+    <!-- Przyciemnienie wokół powiększonego zrzutu ekranu (mocniejsze niż TkOverlay, decyzja Adriana 03.12.2026) -->
+    <SolidColorBrush x:Key="TkZoomOverlayBrush" Color="#99000000" />
+    <SolidColorBrush x:Key="TkErrorBrush" Color="#FFFF6B6B" />
+    <SolidColorBrush x:Key="TkFallbackABrush" Color="#FF212122" />
+    <SolidColorBrush x:Key="TkFallbackBBrush" Color="#FF434345" />
+    
+    <!-- Szkło kart: gradient pionowy na wysokości kart (y 40-970 w układzie 1080) -->
+    <LinearGradientBrush x:Key="TkGlassGradientBrush" MappingMode="Absolute" StartPoint="0,40" EndPoint="0,970">
+        <GradientStop Color="#57000000" Offset="0" />
+        <GradientStop Color="#B0000000" Offset="1" />
+    </LinearGradientBrush>
+    <!-- Okna (menu, komunikaty, ustawienia): jednolity kolor tła 81% (tło pod oknem prześwituje). Bez rozmycia.
+         Bez gradientu (04.12.2026): WPF nie stosuje ditheringu, więc każdy gradient na wysokości okna daje poziome pasy
+         (przy 32 odcieniach węższe, ale nadal widoczne; sprawdzone przez Adriana). -->
+    <SolidColorBrush x:Key="TkWindowBrush" Color="#CE141414" />
+    <!-- Tło zastępcze: gradient radialny z prawego dołu -->
+    <RadialGradientBrush x:Key="TkFallbackRadialBrush" GradientOrigin="1,1" Center="1,1" RadiusX="1.25" RadiusY="1.25">
+        <GradientStop Color="#FF434345" Offset="0" />
+        <GradientStop Color="#FF212122" Offset="0.5" />
+        <GradientStop Color="#FF101010" Offset="1" />
+    </RadialGradientBrush>
+    <!-- Poświata fokusu (cień bez przesunięcia) -->
+    <DropShadowEffect x:Key="TkFocusGlowEffect" ShadowDepth="0" BlurRadius="30" Color="#FFFFFFFF" Opacity="0.451" />
+    <!-- Cień pod tekstem w kartach (szkło jasne lub przydymione) -->
+    <DropShadowEffect x:Key="TkCardTextEffect" ShadowDepth="1" Direction="270" BlurRadius="6" Color="#FF000000" Opacity="0.5" />
+    <sys:Boolean x:Key="TkTextShadowEnabled">True</sys:Boolean>
+    
+    <!-- Klucze motywu Default przemapowane na role (okna i kontrolki, których motyw nie przerabia) -->
+    <Color x:Key="TextColor">#FFFFFFFF</Color>
+    <Color x:Key="TextColorDark">#FFD6D6D6</Color>
+    <Color x:Key="GlyphColor">#FFFFFFFF</Color>
+    <Color x:Key="GlyphLightColor">#FFFFFFFF</Color>
+    <Color x:Key="SelectionLightColor">#FFD6D6D6</Color>
+    <Color x:Key="OverlayColor">#A2000000</Color>
+    <Color x:Key="ControlBackgroundColor">#FF101010</Color>
+    <Color x:Key="ControlBackgroundColorDark">#FF101010</Color>
+    <SolidColorBrush x:Key="TextBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="TextBrushDark" Color="#FFD6D6D6" />
+    <SolidColorBrush x:Key="GlyphBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="GlyphLightBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#FF101010" />
+    <SolidColorBrush x:Key="ControlBackgroundDarkBrush" Color="#FF101010" />
+    <SolidColorBrush x:Key="SelectionLightBrush" Color="#FFD6D6D6" />
+    <SolidColorBrush x:Key="OverlayBrush" Color="#A2000000" />
+    <SolidColorBrush x:Key="CheckBoxCheckMarkBkBrush" Color="#FF111111" />
+    <SolidColorBrush x:Key="MainBackgourndBrush" Color="#FF101010" />
+    <SolidColorBrush x:Key="TopBarBackgroundBrush" Color="#B0000000" />
+    <SolidColorBrush x:Key="BottomBarBackgroundBrush" Color="#B0000000" />
+    <SolidColorBrush x:Key="OverlayMenuBackgroundBrush" Color="#FF101010" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="GameDetailsBackgroundBrush" Color="#B0000000" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFFF6B6B" />
+</ResourceDictionary>

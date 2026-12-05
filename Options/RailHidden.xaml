@@ -1,0 +1,12 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Glassnite · preset Theme Options: szczegóły gry bez szyny gier. Lewa tafla zwęża się do zera razem z odstępem,
+         środkowa zaczyna się przy lewej krawędzi, prawa (opis) zajmuje zwolnione miejsce. Wczytywany tylko przez
+         dodatek Theme Options; wartości domyślne tych kluczy są w Constants.xaml. -->
+    <sys:Double x:Key="TkRailWidth">0</sys:Double>
+    <sys:Double x:Key="TkRailGap">0</sys:Double>
+    <GridLength x:Key="TkRailColumn">0</GridLength>
+    <GridLength x:Key="TkRailGapColumn">0</GridLength>
+    <Visibility x:Key="TkRailVisibility">Collapsed</Visibility>
+</ResourceDictionary>

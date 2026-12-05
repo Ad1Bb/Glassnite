@@ -1,0 +1,20 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    mc:Ignorable="d">
+
+    <!-- Glassnite · element listy gier. Bez PART_ImageCover: lista jest tekstowa, okładki nie są potrzebne
+         (Playnite ładowałby je dla każdego widocznego wiersza). Wygląd: TkGameRowAnyTemplate w Constants.xaml
+         (wybiera wariant wiersza z opcji „Wygląd listy gier”; domyślny to TkGameRowTemplate). -->
+    <Style x:Key="ListGameItemTemplate" TargetType="{x:Type GameListItem}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type GameListItem}">
+                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource TkGameRowAnyTemplate}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

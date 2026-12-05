@@ -1,0 +1,141 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Glassnite · panel filtrów (budowa jak we Frost Bento, wygląd Glassnite)
+        Pozycje tworzy kod Playnite (Filters.cs) i nadaje im style o kluczach poniżej:
+          FilterPanelNagivationButton (przejście do listy wyboru; Tag = True, gdy filtr aktywny),
+          FilterPanelCheckBoxEx (np. „Filtrowanie AND”), FilterPanelButtonEx (Wyczyść),
+          FilterPanelText (podpis nad listą rozwijaną), FilterPanelComboBoxEx (sortowanie, presety),
+          FilterPanelFilterPresetActionButton + szablony ikon (zapisz / zmień nazwę / usuń preset),
+          FilterItemtSelectionStyle (pola wyboru w listach wyboru: gatunki, platformy…).
+        Panel: rama jak okna (TkPanelFrame), tytuł „Filtry”, pozycje jak w menu okien (pigułki 52, promień 26,
+        fokus FocusFill, powiększenie 1,04). Leży w lewej karcie pod rzędem ikon, wysuwa się z lewej (TkSlidePanel).
+        Szablony i style z Constants.xaml podpina DynamicResource (StaticResource do własnego klucza z innego pliku
+        na najwyższym poziomie wywraca motyw przy wczytaniu próbnym, NORTONITE-64-wnioski N6).
+        Pozycje mają marginesy boczne 24: powiększona pozycja nie może wyjść poza obszar przewijania (ANALIZA 44).
+    -->
+
+    <Style x:Key="FilterPanelNagivationButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Style.Resources>
+            <CornerRadius x:Key="TkButtonRadius">26</CornerRadius>
+        </Style.Resources>
+        <Setter Property="MinHeight" Value="52" />
+        <Setter Property="Padding" Value="22,4,22,4" />
+        <Setter Property="Margin" Value="24,2,24,2" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template" Value="{DynamicResource TkFilterNavTemplate}" />
+    </Style>
+
+    <Style x:Key="FilterItemtSelectionStyle" TargetType="CheckBoxEx" BasedOn="{StaticResource {x:Type CheckBoxEx}}">
+        <Style.Resources>
+            <CornerRadius x:Key="TkButtonRadius">26</CornerRadius>
+        </Style.Resources>
+        <Setter Property="MinHeight" Value="52" />
+        <Setter Property="Padding" Value="18,4,22,4" />
+        <Setter Property="Margin" Value="24,2,24,2" />
+        <Setter Property="Template" Value="{DynamicResource TkCheckBoxTemplate}" />
+    </Style>
+
+    <Style x:Key="FilterPanelCheckBoxEx" TargetType="CheckBoxEx" BasedOn="{StaticResource {x:Type CheckBoxEx}}">
+        <Style.Resources>
+            <CornerRadius x:Key="TkButtonRadius">26</CornerRadius>
+        </Style.Resources>
+        <Setter Property="MinHeight" Value="52" />
+        <Setter Property="Padding" Value="22,4,22,4" />
+        <Setter Property="Margin" Value="24,2,24,2" />
+        <Setter Property="Template" Value="{DynamicResource TkCheckBoxRightTemplate}" />
+    </Style>
+
+    <!-- Wyczyść: pigułka z tłem jak tagi, tekst na środku -->
+    <Style x:Key="FilterPanelButtonEx" TargetType="ButtonEx" BasedOn="{StaticResource {x:Type ButtonEx}}">
+        <Style.Resources>
+            <CornerRadius x:Key="TkButtonRadius">26</CornerRadius>
+        </Style.Resources>
+        <Setter Property="MinHeight" Value="52" />
+        <Setter Property="Margin" Value="24,2,24,10" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource TkWhite12Brush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TkWhite18Brush}" />
+    </Style>
+
+    <Style x:Key="FilterPanelComboBoxEx" TargetType="ComboBoxEx" BasedOn="{StaticResource {x:Type ComboBoxEx}}">
+        <Setter Property="Margin" Value="24,2,24,2" />
+    </Style>
+
+    <!-- Podpis sekcji (np. „Sortuj według”, „Presety”): mały, przygaszony -->
+    <Style x:Key="FilterPanelText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource TkFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource TkFont17}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TkTextMutedBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="Margin" Value="44,20,44,6" />
+    </Style>
+
+    <!-- Przyciski presetów (zapisz / zmień nazwę / usuń): trzy okrągłe pigułki w rzędzie -->
+    <Style x:Key="FilterPanelFilterPresetActionButton" TargetType="ButtonEx" BasedOn="{StaticResource {x:Type ButtonEx}}">
+        <Style.Resources>
+            <CornerRadius x:Key="TkButtonRadius">26</CornerRadius>
+        </Style.Resources>
+        <Setter Property="MinHeight" Value="52" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="24,6,24,2" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource TkWhite12Brush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TkWhite18Brush}" />
+    </Style>
+
+    <!-- Ikony presetów bez koloru: dziedziczą kolor przycisku (przy fokusie kolor tekstu fokusu) -->
+    <DataTemplate x:Key="FilterPanelAddPresetTemplate">
+        <TextBlock Text="&#xE74E;" FontFamily="{DynamicResource TkIconFont}" FontSize="20"
+                   VerticalAlignment="Center" HorizontalAlignment="Center" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="FilterPanelRenamePresetTemplate">
+        <TextBlock Text="&#xE8AC;" FontFamily="{DynamicResource TkIconFont}" FontSize="20"
+                   VerticalAlignment="Center" HorizontalAlignment="Center" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="FilterPanelRemovePresetTemplate">
+        <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource TkIconFont}" FontSize="20"
+                   VerticalAlignment="Center" HorizontalAlignment="Center" />
+    </DataTemplate>
+
+    <Style TargetType="{x:Type Filters}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Filters}">
+                    <Grid Style="{DynamicResource TkSlidePanel}">
+                        <Grid.RenderTransform>
+                            <TranslateTransform Y="{Binding Source={StaticResource TkZeroDouble}}" />
+                        </Grid.RenderTransform>
+                        <Border Style="{DynamicResource TkPanelFrame}">
+                            <DockPanel Margin="0,24,0,14">
+                                <TextBlock DockPanel.Dock="Top" Style="{DynamicResource TkPanelTitle}" Text="{DynamicResource LOCFilters}" />
+                                <ItemsControlEx x:Name="PART_ItemsHost" Focusable="False"
+                                                KeyboardNavigation.DirectionalNavigation="Once">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.Template>
+                                        <ControlTemplate>
+                                            <ScrollViewer Focusable="False"
+                                                          HorizontalScrollBarVisibility="Disabled"
+                                                          VerticalScrollBarVisibility="Hidden"
+                                                          CanContentScroll="False">
+                                                <ItemsPresenter />
+                                            </ScrollViewer>
+                                        </ControlTemplate>
+                                    </ItemsControl.Template>
+                                </ItemsControlEx>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

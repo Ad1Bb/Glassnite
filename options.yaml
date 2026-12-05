@@ -1,0 +1,159 @@
+# Glassnite · opcje motywu dla dodatku Theme Options (Artem Shpynov, Jono).
+# Bez dodatku motyw działa na wartościach domyślnych z Constants.xaml.
+# Name / Title: zapas po angielsku; LocKey: klucz z Localization\*.xaml (polski i inne języki).
+# Nazwy są krótkie: dłuższe przesuwały w Theme Options kapsułkę z wyborem i ucinały ją po prawej.
+# Grupy presetów podmieniają zasoby z plików Options\*.xaml (na żywo, bo widoki używają DynamicResource).
+# Włącz / wyłącz to grupy presetów, a nie zmienne logiczne: Theme Options 0.33 potrafi zachować starą
+# wartość ostatniej zmiennej przestawionej z powrotem na domyślną.
+# Kolejność grup: wygląd całości (kolory, tekst, karty), potem wydajność, potem pojedyncze ekrany.
+
+Presets:
+    # ── Wygląd ──
+    # Jedna paleta (Naturalny) w trzech stopniach szkła (04.12.2026, decyzja Adriana). Przyciemniane są tylko
+    # powierzchnie; kolory tekstu, akcentu i fokusu są zawsze z Naturalnego. Pliki generuje narzedzia\palettes.ps1.
+    TkPalette:
+        Name: Glass tone
+        LocKey: LOCGlassniteOptGlass
+        Presets:
+            Default:
+                Name: Clear glass
+                LocKey: LOCGlassniteGlassNatural
+            Smoked:
+                Name: Smoked glass
+                LocKey: LOCGlassniteGlassSmoked
+                Files:
+                    - Options\PaletteSmoked.xaml
+            Dark:
+                Name: Dark glass
+                LocKey: LOCGlassniteGlassDark
+                Files:
+                    - Options\PaletteDark.xaml
+
+    # Wszystkie wielkości tekstu to zasoby TkFont<N> (Constants.xaml); Duża mnoży je przez ok. 1,15. Ikony bez zmian.
+    TkTextSize:
+        Name: Text size
+        LocKey: LOCGlassniteOptTextSize
+        Presets:
+            Default:
+                Name: Normal
+                LocKey: LOCGlassniteOptNormal
+            Large:
+                Name: Large
+                LocKey: LOCGlassniteOptLarge
+                Files:
+                    - Options\TextLarge.xaml
+
+    # Krycie kart: bez opcji od 04.12.2026 (stałe 100%, przyciemnienie daje „Odcień szkła”).
+
+    # Rozmycie: grupa presetów zamiast suwaka (Variables). Theme Options 0.33 ma błąd zapisu zmiennych
+    # każdego typu (ostatnia zmienna przestawiona z powrotem na domyślną zostaje ze starą wartością), a zasada
+    # z Nortonite 64 mówi: wszystkie opcje jako presety. Wartość to zasób Double TkGlassBlur.
+    TkBlur:
+        Name: Blur behind cards
+        LocKey: LOCGlassniteOptBackgroundBlur
+        Presets:
+            # Bez presetu „Wył.”: promień 0 wywraca renderowanie efektu, a warstwa liczona w 1/4 rozdzielczości
+            # byłaby pikselowata. Brak rozmycia daje grupa Wydajność → Szybsza.
+            # Kolejność w pliku = kolejność na liście (rosnąco); Default nie musi być pierwszy.
+            Low:
+                Name: Low
+                LocKey: LOCGlassniteOptLow
+                Files:
+                    - Options\BlurLow.xaml
+            Default:
+                Name: Medium
+                LocKey: LOCGlassniteOptMedium
+            High:
+                Name: High
+                LocKey: LOCGlassniteOptHigh
+                Files:
+                    - Options\BlurHigh.xaml
+
+    # ── Wydajność ──
+    TkEffects:
+        Name: Performance
+        LocKey: LOCGlassniteOptEffects
+        Presets:
+            Default:
+                Name: Quality
+                LocKey: LOCGlassniteOptEffectsFull
+            Light:
+                Name: Speed
+                LocKey: LOCGlassniteOptEffectsLight
+                Files:
+                    - Options\EffectsLight.xaml
+
+    # ── Ekran główny ──
+    # Wygląd wiersza listy gier (zasób TkListVariant): Standardowa = TkGameRowTemplate, pozostałe to warianty
+    # z Constants.xaml (TkGameRowZoomTemplate, TkGameRowPillsTemplate, TkGameRowCardTemplate).
+    # Kolejne warianty dopisywać tutaj.
+    TkListStyle:
+        Name: Game list style
+        LocKey: LOCGlassniteOptListStyle
+        Presets:
+            Default:
+                Name: Standard
+                LocKey: LOCGlassniteOptListStandard
+            Zoom:
+                Name: Large icon
+                LocKey: LOCGlassniteOptListZoom
+                Files:
+                    - Options\ListZoom.xaml
+            Pills:
+                Name: Capsules
+                LocKey: LOCGlassniteOptListPills
+                Files:
+                    - Options\ListPills.xaml
+            BannerBg:
+                Name: Backdrop rows
+                LocKey: LOCGlassniteOptListBannerBg
+                Files:
+                    - Options\ListBannerBg.xaml
+            Banner:
+                Name: Backdrop cards
+                LocKey: LOCGlassniteOptListBanner
+                Files:
+                    - Options\ListBanner.xaml
+            Score:
+                Name: Detail cards
+                LocKey: LOCGlassniteOptListScore
+                Files:
+                    - Options\ListScore.xaml
+
+    TkHltbMain:
+        Name: HLTB on main screen
+        LocKey: LOCGlassniteOptHltbMain
+        Presets:
+            Default:
+                Name: Main story
+                LocKey: LOCGlassniteHltbMain
+            Extra:
+                Name: Main + extras
+                LocKey: LOCGlassniteHltbExtra
+                Files:
+                    - Options\HltbMainExtra.xaml
+            Complete:
+                Name: 100%
+                LocKey: LOCGlassniteHltbComplete
+                Files:
+                    - Options\HltbMainComplete.xaml
+            Hidden:
+                Name: Hidden
+                LocKey: LOCGlassniteOptHidden
+                Files:
+                    - Options\HltbMainHidden.xaml
+
+    # ── Szczegóły gry ──
+    # Pasek ikon gier po lewej: bez niego środkowa tafla zaczyna się przy lewej krawędzi, a prawa się poszerza.
+    TkRail:
+        Name: Game list in details
+        LocKey: LOCGlassniteOptRail
+        Presets:
+            Default:
+                Name: On
+                LocKey: LOCGlassniteOptOn
+            Off:
+                Name: Off
+                LocKey: LOCGlassniteOptOff
+                Files:
+                    - Options\RailHidden.xaml
