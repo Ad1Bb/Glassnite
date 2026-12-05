@@ -2,7 +2,7 @@
 
 **Your game library behind frosted glass. Built for a TV and a gamepad.**
 
-![Glassnite main screen](docs/screenshots/main-backdrop-rows.jpg)
+![Glassnite main screen](docs/screenshots/glass-clear.jpg)
 
 Glassnite is a fullscreen theme for Playnite. Three glass panels sit over your game's background art: the game list on the left, the cover in the middle, the logo and description on the right. Open a game and the panels slide into a details view with playtime, HowLongToBeat, achievements, screenshots and the full description. Every screen works with a controller, and the focused element is always clear from across the room.
 
@@ -18,23 +18,6 @@ Glassnite is a fullscreen theme for Playnite. Three glass panels sit over your g
 - **Plain XAML.** About 120 KB, no DLLs, nothing extra to install.
 
 ## Screenshots
-
-### Game details
-
-<table>
-  <tr>
-    <td align="center"><b>Game details</b><br><img src="docs/screenshots/details-cuphead.jpg" width="440" alt="Game details"></td>
-    <td align="center"><b>Game details</b><br><img src="docs/screenshots/details-thronefall.jpg" width="440" alt="Game details"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Game details</b><br><img src="docs/screenshots/details-shadows.jpg" width="440" alt="Game details"></td>
-    <td align="center"><b>Without the game list</b><br><img src="docs/screenshots/details-no-game-list.jpg" width="440" alt="Game details without the game list"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Wide description</b><br><img src="docs/screenshots/details-wide-description.jpg" width="440" alt="Wide description"></td>
-    <td align="center"><b>Screenshot zoom</b><br><img src="docs/screenshots/details-screenshot-zoom.jpg" width="440" alt="Screenshot in full screen"></td>
-  </tr>
-</table>
 
 ### Game list styles
 
@@ -60,6 +43,23 @@ Glassnite is a fullscreen theme for Playnite. Three glass panels sit over your g
     <td align="center"><b>Clear glass</b><br><img src="docs/screenshots/glass-clear.jpg" width="290" alt="Clear glass"></td>
     <td align="center"><b>Smoked glass</b><br><img src="docs/screenshots/glass-smoked.jpg" width="290" alt="Smoked glass"></td>
     <td align="center"><b>Dark glass</b><br><img src="docs/screenshots/glass-dark.jpg" width="290" alt="Dark glass"></td>
+  </tr>
+</table>
+
+### Game details
+
+<table>
+  <tr>
+    <td align="center"><b>Game details</b><br><img src="docs/screenshots/details-cuphead.jpg" width="440" alt="Game details"></td>
+    <td align="center"><b>Game details</b><br><img src="docs/screenshots/details-thronefall.jpg" width="440" alt="Game details"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Game details</b><br><img src="docs/screenshots/details-shadows.jpg" width="440" alt="Game details"></td>
+    <td align="center"><b>Without the game list</b><br><img src="docs/screenshots/details-no-game-list.jpg" width="440" alt="Game details without the game list"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Wide description</b><br><img src="docs/screenshots/details-wide-description.jpg" width="440" alt="Wide description"></td>
+    <td align="center"><b>Screenshot zoom</b><br><img src="docs/screenshots/details-screenshot-zoom.jpg" width="440" alt="Screenshot in full screen"></td>
   </tr>
 </table>
 
@@ -127,7 +127,7 @@ With the Theme Options extension installed, these settings appear under **Settin
 
 ## Languages
 
-English and Polish. The theme follows Playnite's interface language and reuses Playnite's own translations wherever they exist. Any other language falls back to English for the theme's own texts.
+12 languages: English, Chinese (Simplified), Spanish, Portuguese (Brazil), Russian, Japanese, German, French, Italian, Polish, Ukrainian and Czech. The theme follows Playnite's interface language and reuses Playnite's own translations wherever they exist. Any other language falls back to English for the theme's own texts.
 
 New languages are welcome as pull requests. Copy `Localization/en_US.xaml`, rename it to the Playnite language code (for example `de_DE.xaml`) and translate the values.
 
